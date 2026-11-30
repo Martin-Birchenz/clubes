@@ -50,7 +50,7 @@ export default function Login() {
           <div className="flex flex-col items-center text-center mb-7">
             <div className="h-14 w-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center mb-3 p-2">
               <img
-                src="/logo-sport.webp"
+                src="/logo-sport.png"
                 alt="SportCore"
                 className="h-full w-full object-contain"
               />

@@ -179,7 +179,7 @@ export default function LandingCommercial() {
           <a href="#top" className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-1.5 flex items-center justify-center">
               <img
-                src="/logo-sport.webp"
+                src="/logo-sport.png"
                 alt="SportCore"
                 className="h-full w-full object-contain"
               />
@@ -467,7 +467,7 @@ export default function LandingCommercial() {
         <div className="relative rounded-3xl overflow-hidden border border-white/15 bg-slate-950 shadow-2xl shadow-emerald-500/10">
           <video
             src="/videos/demo-sportcore.mp4"
-            poster="/logo-sport.webp"
+            poster="/logo-sport.png"
             controls
             playsInline
             preload="metadata"
@@ -1110,7 +1110,7 @@ export default function LandingCommercial() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <img
-              src="/logo-sport.webp"
+              src="/logo-sport.png"
               alt="SportCore"
               className="h-8 w-8 object-contain"
             />

@@ -145,7 +145,7 @@ export default function SuperAdminDashboard() {
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-1.5 flex items-center justify-center">
               <img
-                src="/logo-sport.webp"
+                src="/logo-sport.png"
                 alt="SportCore"
                 className="h-full w-full object-contain"
               />

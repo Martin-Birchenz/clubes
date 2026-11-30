@@ -138,7 +138,7 @@ export default function AdminLayout() {
               <div className="flex items-center gap-2.5">
                 <div className="h-8 w-8 rounded-lg bg-emerald-500/15 border border-emerald-400/30 p-1 flex items-center justify-center">
                   <img
-                    src="/logo-sport.webp"
+                    src="/logo-sport.png"
                     alt="SportCore"
                     className="h-full w-full object-contain"
                   />
