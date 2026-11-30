@@ -271,6 +271,7 @@ export default function LandingCommercial() {
               </a>
               <a
                 href="#demo"
+                onClick={() => setDemoPlaying(true)}
                 className="inline-flex items-center justify-center gap-2 bg-white/[0.06] hover:bg-white/[0.1] border border-white/15 text-white px-6 py-3.5 rounded-2xl text-sm font-bold transition"
               >
                 <Play className="h-4 w-4 text-emerald-400" />
@@ -447,7 +448,7 @@ export default function LandingCommercial() {
 
       {/* BLOQUE VIDEO DEMO EN ACCIÓN */}
       <section
-        id="video-demo"
+        id="demo"
         className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16"
       >
         <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
