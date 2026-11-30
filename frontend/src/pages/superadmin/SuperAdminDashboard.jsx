@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import {
   Building2,
   Plus,
@@ -9,6 +9,7 @@ import {
   Users,
   DollarSign,
   Wrench,
+  Globe,
 } from "lucide-react";
 import api from "../../config/api";
 import { useAuth } from "../../context/AuthContext";
@@ -22,7 +23,7 @@ const INITIAL_FORM = {
   contactEmail: "",
   contactPhone: "",
   planTier: "pro",
-  monthlyFeeArs: 40000,
+  monthlyFeeArs: 45000,
   primaryColor: "#111827",
   secondaryColor: "#DC2626",
   flags: {
@@ -64,6 +65,8 @@ export default function SuperAdminDashboard() {
   };
 
   useEffect(() => {
+    sessionStorage.removeItem("cd_impersonate_tenant_id");
+    sessionStorage.removeItem("cd_impersonate_tenant_name");
     fetchTenants();
   }, []);
 
@@ -134,71 +137,92 @@ export default function SuperAdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
-      {/* Topbar */}
-      <header className="bg-slate-950 text-white px-6 py-4 flex items-center justify-between">
-        <div>
-          <span className="text-xs uppercase tracking-wider text-amber-400 font-bold">
-            Consola Comercial B2B
-          </span>
-          <h1 className="text-xl font-bold">Core Deportivo — SuperAdmin</h1>
-        </div>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-slate-300 hidden sm:inline">
-            {user?.fullName}
-          </span>
-          <button
-            onClick={() => {
-              logout();
-              navigate("/login");
-            }}
-            className="flex items-center gap-1.5 text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg cursor-pointer"
-          >
-            <LogOut className="h-4 w-4" /> Salir
-          </button>
+    <div className="min-h-screen bg-slate-100/80 text-slate-900">
+      {/* Topbar congruente con Login y AdminLayout */}
+      <header className="bg-[#070B14] text-white px-6 py-4 border-b border-white/10">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-1.5 flex items-center justify-center">
+              <img
+                src="/logo-sport.webp"
+                alt="SportCore"
+                className="h-full w-full object-contain"
+              />
+            </div>
+            <div>
+              <span className="text-[10px] uppercase tracking-widest text-emerald-400 font-extrabold block">
+                MB Software • Consola B2B
+              </span>
+              <h1 className="text-lg font-extrabold tracking-tight leading-tight">
+                SportCore — SuperAdmin
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              to="/"
+              target="_blank"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-emerald-400 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/10 transition"
+            >
+              <Globe className="h-3.5 w-3.5" /> Web Comercial
+            </Link>
+            <span className="text-xs text-slate-400 hidden md:inline">
+              {user?.fullName}
+            </span>
+            <button
+              onClick={() => {
+                logout();
+                navigate("/login");
+              }}
+              className="flex items-center gap-1.5 text-xs font-semibold bg-white/[0.06] hover:bg-red-500/20 text-slate-200 hover:text-red-300 border border-white/10 px-3.5 py-2 rounded-xl cursor-pointer transition"
+            >
+              <LogOut className="h-4 w-4" /> Salir
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-8 space-y-6">
         {/* KPIs Comerciales */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-emerald-100 text-emerald-700">
+          <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 flex items-center gap-4">
+            <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600">
               <DollarSign className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-xs text-slate-500 uppercase font-semibold">
+              <p className="text-xs text-slate-500 uppercase font-bold">
                 MRR Activo
               </p>
-              <p className="text-2xl font-bold">
+              <p className="text-2xl font-extrabold">
                 ${totalMrr.toLocaleString("es-AR")} ARS
               </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-blue-100 text-blue-700">
+          <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 flex items-center gap-4">
+            <div className="p-3 rounded-xl bg-slate-900 text-emerald-400">
               <Building2 className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-xs text-slate-500 uppercase font-semibold">
+              <p className="text-xs text-slate-500 uppercase font-bold">
                 Clubes Activos
               </p>
-              <p className="text-2xl font-bold">
+              <p className="text-2xl font-extrabold">
                 {activeTenants.length} / {tenants.length}
               </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-amber-100 text-amber-700">
+          <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 flex items-center gap-4">
+            <div className="p-3 rounded-xl bg-blue-50 text-blue-600">
               <Users className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-xs text-slate-500 uppercase font-semibold">
+              <p className="text-xs text-slate-500 uppercase font-bold">
                 Socios Gestionados
               </p>
-              <p className="text-2xl font-bold">
+              <p className="text-2xl font-extrabold">
                 {totalMembers.toLocaleString("es-AR")}
               </p>
             </div>
@@ -207,7 +231,7 @@ export default function SuperAdminDashboard() {
 
         {feedback && (
           <div
-            className={`p-3.5 rounded-lg text-sm font-medium ${
+            className={`p-3.5 rounded-xl text-sm font-medium ${
               feedback.type === "error"
                 ? "bg-red-50 text-red-700 border border-red-200"
                 : "bg-emerald-50 text-emerald-700 border border-emerald-200"
@@ -218,17 +242,19 @@ export default function SuperAdminDashboard() {
         )}
 
         {/* Tabla de Clubes */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
           <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold">Clubes Licenciados</h2>
+              <h2 className="text-lg font-extrabold text-slate-900">
+                Clubes Licenciados
+              </h2>
               <p className="text-xs text-slate-500">
                 Administración de tenants, branding Camaleón y control de abonos
               </p>
             </div>
             <button
               onClick={() => setShowModal(true)}
-              className="inline-flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer transition shadow-sm"
             >
               <Plus className="h-4 w-4" /> Nuevo Club
             </button>
@@ -267,12 +293,10 @@ export default function SuperAdminDashboard() {
                   </tr>
                 ) : (
                   tenants.map((t) => (
-                    <tr key={t.id} className="hover:bg-slate-50">
+                    <tr key={t.id} className="hover:bg-slate-50/80">
                       <td className="px-5 py-3.5">
-                        <div className="font-semibold text-slate-900">
-                          {t.name}
-                        </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="font-bold text-slate-900">{t.name}</div>
+                        <div className="text-xs font-mono text-slate-500">
                           /c/{t.slug}
                         </div>
                       </td>
@@ -280,19 +304,19 @@ export default function SuperAdminDashboard() {
                         {t.city || "-"}, {t.province}
                       </td>
                       <td className="px-5 py-3.5">
-                        <span className="uppercase text-xs font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800 mr-2">
+                        <span className="uppercase text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-emerald-400 mr-2">
                           {t.plan_tier}
                         </span>
-                        <span className="font-medium">
+                        <span className="font-semibold">
                           ${Number(t.monthly_fee_ars).toLocaleString("es-AR")}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 font-medium">
+                      <td className="px-5 py-3.5 font-semibold">
                         {t.total_members}
                       </td>
                       <td className="px-5 py-3.5">
                         <span
-                          className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                          className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${
                             t.subscription_status === "active"
                               ? "bg-emerald-100 text-emerald-800"
                               : "bg-red-100 text-red-800"
@@ -309,21 +333,21 @@ export default function SuperAdminDashboard() {
                           target="_blank"
                           rel="noreferrer"
                           title="Ver Portal Público"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 hover:bg-slate-100"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 hover:bg-slate-100"
                         >
                           <ExternalLink className="h-3.5 w-3.5" /> Portal
                         </a>
                         <button
                           onClick={() => handleImpersonate(t)}
                           title="Entrar como Soporte"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-lg bg-[#070B14] text-emerald-400 hover:bg-slate-800 cursor-pointer"
                         >
                           <Wrench className="h-3.5 w-3.5" /> Soporte
                         </button>
                         <button
                           onClick={() => toggleTenantStatus(t)}
                           title="Activar o suspender por abono"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 cursor-pointer"
                         >
                           <Power className="h-3.5 w-3.5" />
                           {t.subscription_status === "suspended"
@@ -342,16 +366,16 @@ export default function SuperAdminDashboard() {
 
       {/* Modal Alta Rápida de Club */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl my-8">
-            <h3 className="text-lg font-bold mb-4">
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl my-8">
+            <h3 className="text-lg font-extrabold text-slate-900 mb-4">
               Alta Rápida de Club (Onboarding)
             </h3>
 
             <form onSubmit={handleCreateTenant} className="space-y-4 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium mb-1">
+                  <label className="block font-semibold mb-1">
                     Nombre Institucional *
                   </label>
                   <input
@@ -359,11 +383,11 @@ export default function SuperAdminDashboard() {
                     value={form.name}
                     onChange={(e) => handleNameChange(e.target.value)}
                     placeholder="Ej: Club Atlético Victoria"
-                    className="w-full border rounded-lg px-3 py-2"
+                    className="w-full border rounded-xl px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium mb-1">
+                  <label className="block font-semibold mb-1">
                     Nombre Corto *
                   </label>
                   <input
@@ -373,32 +397,32 @@ export default function SuperAdminDashboard() {
                       setForm({ ...form, shortName: e.target.value })
                     }
                     placeholder="Ej: Atlético Victoria"
-                    className="w-full border rounded-lg px-3 py-2"
+                    className="w-full border rounded-xl px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium mb-1">
+                  <label className="block font-semibold mb-1">
                     Slug URL (/c/slug) *
                   </label>
                   <input
                     required
                     value={form.slug}
                     onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                    className="w-full border rounded-lg px-3 py-2 bg-slate-50"
+                    className="w-full border rounded-xl px-3 py-2 bg-slate-50 font-mono text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium mb-1">Ciudad *</label>
+                  <label className="block font-semibold mb-1">Ciudad *</label>
                   <input
                     required
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
                     placeholder="Ej: Victoria"
-                    className="w-full border rounded-lg px-3 py-2"
+                    className="w-full border rounded-xl px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium mb-1">
+                  <label className="block font-semibold mb-1">
                     Email Institucional *
                   </label>
                   <input
@@ -408,11 +432,11 @@ export default function SuperAdminDashboard() {
                     onChange={(e) =>
                       setForm({ ...form, contactEmail: e.target.value })
                     }
-                    className="w-full border rounded-lg px-3 py-2"
+                    className="w-full border rounded-xl px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium mb-1">
+                  <label className="block font-semibold mb-1">
                     WhatsApp Secretaría *
                   </label>
                   <input
@@ -422,15 +446,14 @@ export default function SuperAdminDashboard() {
                       setForm({ ...form, contactPhone: e.target.value })
                     }
                     placeholder="5493436000000"
-                    className="w-full border rounded-lg px-3 py-2"
+                    className="w-full border rounded-xl px-3 py-2"
                   />
                 </div>
               </div>
 
-              {/* Branding y Abono */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t">
                 <div>
-                  <label className="block font-medium mb-1">
+                  <label className="block font-semibold mb-1">
                     Color Primario
                   </label>
                   <input
@@ -439,11 +462,11 @@ export default function SuperAdminDashboard() {
                     onChange={(e) =>
                       setForm({ ...form, primaryColor: e.target.value })
                     }
-                    className="w-full h-9 rounded cursor-pointer"
+                    className="w-full h-9 rounded-lg cursor-pointer"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium mb-1">
+                  <label className="block font-semibold mb-1">
                     Color Secundario
                   </label>
                   <input
@@ -452,17 +475,17 @@ export default function SuperAdminDashboard() {
                     onChange={(e) =>
                       setForm({ ...form, secondaryColor: e.target.value })
                     }
-                    className="w-full h-9 rounded cursor-pointer"
+                    className="w-full h-9 rounded-lg cursor-pointer"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium mb-1">Plan</label>
+                  <label className="block font-semibold mb-1">Plan</label>
                   <select
                     value={form.planTier}
                     onChange={(e) =>
                       setForm({ ...form, planTier: e.target.value })
                     }
-                    className="w-full border rounded-lg px-2 py-2"
+                    className="w-full border rounded-xl px-2 py-2"
                   >
                     <option value="base">Base</option>
                     <option value="pro">Pro</option>
@@ -470,7 +493,7 @@ export default function SuperAdminDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-medium mb-1">
+                  <label className="block font-semibold mb-1">
                     Abono ARS/mes
                   </label>
                   <input
@@ -479,14 +502,13 @@ export default function SuperAdminDashboard() {
                     onChange={(e) =>
                       setForm({ ...form, monthlyFeeArs: e.target.value })
                     }
-                    className="w-full border rounded-lg px-3 py-2"
+                    className="w-full border rounded-xl px-3 py-2"
                   />
                 </div>
               </div>
 
-              {/* Usuario Admin Inicial del Club */}
               <div className="pt-2 border-t">
-                <p className="font-semibold text-xs uppercase text-slate-500 mb-2">
+                <p className="font-bold text-xs uppercase text-slate-500 mb-2">
                   Credenciales Administrador del Club
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -503,7 +525,7 @@ export default function SuperAdminDashboard() {
                         },
                       })
                     }
-                    className="border rounded-lg px-3 py-2"
+                    className="border rounded-xl px-3 py-2"
                   />
                   <input
                     type="email"
@@ -516,7 +538,7 @@ export default function SuperAdminDashboard() {
                         adminUser: { ...form.adminUser, email: e.target.value },
                       })
                     }
-                    className="border rounded-lg px-3 py-2"
+                    className="border rounded-xl px-3 py-2"
                   />
                   <input
                     type="text"
@@ -532,7 +554,7 @@ export default function SuperAdminDashboard() {
                         },
                       })
                     }
-                    className="border rounded-lg px-3 py-2"
+                    className="border rounded-xl px-3 py-2"
                   />
                 </div>
               </div>
@@ -541,14 +563,14 @@ export default function SuperAdminDashboard() {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 rounded-lg border text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl border text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold hover:bg-emerald-400 disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? "Creando..." : "Crear Club y Generar Seed"}
                 </button>

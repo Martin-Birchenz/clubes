@@ -9,24 +9,26 @@ import {
   Globe,
   LogOut,
   ShieldAlert,
+  ArrowLeft,
   Menu,
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 export default function AdminLayout() {
-  const { user, logout, activeTenantName, exitSupportMode } = useAuth();
+  const { user, logout, exitSupportMode } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const roleCode = (user?.roleCode || user?.role || "").toLowerCase();
-
   const isSuperAdmin = roleCode === "superadmin";
   const isFullAdmin =
     isSuperAdmin ||
     ["admin", "admin_club", "club_admin", "presidente", "secretaria"].includes(
       roleCode,
     );
+
+  const impersonatedName = sessionStorage.getItem("cd_impersonate_tenant_name");
 
   const rawPermissions = user?.permissions;
   const permissions = Array.isArray(rawPermissions)
@@ -95,6 +97,8 @@ export default function AdminLayout() {
   };
 
   const handleExitSupport = () => {
+    sessionStorage.removeItem("cd_impersonate_tenant_id");
+    sessionStorage.removeItem("cd_impersonate_tenant_name");
     if (typeof exitSupportMode === "function") {
       exitSupportMode();
     }
@@ -102,47 +106,63 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-slate-100/80 flex flex-col">
       {isSuperAdmin && (
-        <div className="bg-amber-500 text-slate-950 px-4 py-2 text-xs font-bold flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4" />
-            <span>
-              MODO SUPERADMIN —{" "}
-              {activeTenantName
-                ? `Administrando: ${activeTenantName}`
-                : "Vista de Administración"}
+        <div className="bg-amber-400 text-slate-950 px-4 py-2 text-xs font-extrabold flex items-center justify-between gap-2 shadow-xs">
+          <div className="flex items-center gap-2 truncate">
+            <ShieldAlert className="h-4 w-4 shrink-0" />
+            <span className="truncate">
+              MODO SOPORTE MB SOFTWARE —{" "}
+              {impersonatedName || "Vista de Administración"}
             </span>
           </div>
           <button
             type="button"
             onClick={handleExitSupport}
-            className="bg-slate-900 text-white px-3 py-1 rounded text-xs hover:bg-slate-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-[#070B14] hover:bg-slate-800 text-white px-3 py-1 rounded-lg text-xs font-bold shrink-0 cursor-pointer transition"
           >
-            Volver a Consola SuperAdmin
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Volver a SuperAdmin
           </button>
         </div>
       )}
 
       <div className="flex-1 flex flex-col md:flex-row">
-        <aside className="w-full md:w-64 bg-slate-900 text-white flex flex-col p-4 shrink-0">
-          <div className="flex items-center justify-between md:block pb-3 md:pb-4 border-b border-slate-800">
-            <div>
-              <p className="text-[11px] uppercase tracking-widest text-slate-400">
-                Panel del Club
-              </p>
-              <h1 className="font-bold text-base truncate mt-0.5">
-                {activeTenantName || user?.tenantName || "Gestión Deportiva"}
-              </h1>
-              <span className="inline-block mt-1 text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded uppercase">
-                {user?.roleName || roleCode || "Staff"}
-              </span>
+        <aside className="w-full md:w-64 bg-[#070B14] text-white flex flex-col p-4 shrink-0 border-r border-white/10">
+          <div className="flex items-center justify-between md:block pb-4 border-b border-white/10">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-lg bg-emerald-500/15 border border-emerald-400/30 p-1 flex items-center justify-center">
+                  <img
+                    src="/logo-sport.webp"
+                    alt="SportCore"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 block leading-none">
+                    SportCore
+                  </span>
+                  <span className="text-[10px] text-slate-400">
+                    MB Software
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2">
+                <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                  Institución Activa
+                </p>
+                <h1 className="font-extrabold text-sm truncate mt-0.5 text-white">
+                  {impersonatedName || user?.tenantName || "Club Deportivo"}
+                </h1>
+              </div>
             </div>
 
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="md:hidden p-2 rounded-lg bg-slate-800 text-white"
+              className="md:hidden p-2 rounded-lg bg-white/10 text-white"
               aria-label="Abrir menú"
             >
               {menuOpen ? (
@@ -156,7 +176,7 @@ export default function AdminLayout() {
           <div
             className={`${
               menuOpen ? "flex" : "hidden"
-            } md:flex flex-col flex-1 mt-3 md:mt-4`}
+            } md:flex flex-col flex-1 mt-4`}
           >
             <nav className="space-y-1 flex-1">
               {visibleItems.map((item) => {
@@ -168,10 +188,10 @@ export default function AdminLayout() {
                     end={item.end}
                     onClick={() => setMenuOpen(false)}
                     className={({ isActive }) =>
-                      `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+                      `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
                         isActive
-                          ? "bg-white text-slate-900 font-semibold"
-                          : "text-slate-300 hover:bg-slate-800"
+                          ? "bg-emerald-500 text-slate-950 font-extrabold shadow-md shadow-emerald-500/20"
+                          : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
                       }`
                     }
                   >
@@ -182,14 +202,14 @@ export default function AdminLayout() {
               })}
             </nav>
 
-            <div className="pt-3 mt-4 border-t border-slate-800">
-              <p className="text-xs text-slate-400 truncate mb-2">
+            <div className="pt-3 mt-4 border-t border-white/10">
+              <p className="text-xs text-slate-400 truncate mb-2 px-1">
                 {user?.fullName}
               </p>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-red-300 hover:bg-slate-800 cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-red-300 hover:bg-red-500/10 transition cursor-pointer"
               >
                 <LogOut className="h-4 w-4" /> Cerrar Sesión
               </button>
