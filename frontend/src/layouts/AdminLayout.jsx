@@ -7,6 +7,7 @@ import {
   Store,
   QrCode,
   Globe,
+  ExternalLink,
   LogOut,
   ShieldAlert,
   ArrowLeft,
@@ -29,6 +30,9 @@ export default function AdminLayout() {
     );
 
   const impersonatedName = sessionStorage.getItem("cd_impersonate_tenant_name");
+  const impersonatedSlug = sessionStorage.getItem("cd_impersonate_tenant_slug");
+  const activeClubSlug =
+    impersonatedSlug || user?.tenantSlug || user?.slug || "";
 
   const rawPermissions = user?.permissions;
   const permissions = Array.isArray(rawPermissions)
@@ -99,6 +103,7 @@ export default function AdminLayout() {
   const handleExitSupport = () => {
     sessionStorage.removeItem("cd_impersonate_tenant_id");
     sessionStorage.removeItem("cd_impersonate_tenant_name");
+    sessionStorage.removeItem("cd_impersonate_tenant_slug");
     if (typeof exitSupportMode === "function") {
       exitSupportMode();
     }
@@ -149,13 +154,27 @@ export default function AdminLayout() {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2">
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">
-                  Institución Activa
-                </p>
-                <h1 className="font-extrabold text-sm truncate mt-0.5 text-white">
-                  {impersonatedName || user?.tenantName || "Club Deportivo"}
-                </h1>
+              <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 space-y-2">
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                    Institución Activa
+                  </p>
+                  <h1 className="font-extrabold text-sm truncate mt-0.5 text-white">
+                    {impersonatedName || user?.tenantName || "Club Deportivo"}
+                  </h1>
+                </div>
+
+                {activeClubSlug && (
+                  <a
+                    href={`/c/${activeClubSlug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-1.5 bg-white/[0.07] hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 border border-white/10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition"
+                  >
+                    <ExternalLink className="h-3 w-3" />
+                    Ver Portal Público
+                  </a>
+                )}
               </div>
             </div>
 

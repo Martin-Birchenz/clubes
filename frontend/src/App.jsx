@@ -5,6 +5,9 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import PublicClubLayout from "./layouts/PublicClubLayout";
 import AdminLayout from "./layouts/AdminLayout";
 
+// Landing Comercial MB Software (separada en /promo)
+import LandingCommercial from "./pages/public/LandingCommercial";
+
 // Páginas Públicas (Modo Camaleón Heritage)
 import PublicClubHome from "./pages/public/PublicClubHome";
 import MemberPortal from "./pages/public/MemberPortal";
@@ -38,6 +41,9 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          {/* Landing Page Comercial MB Software */}
+          <Route path="/promo" element={<LandingCommercial />} />
+
           {/* Portal Público Multi-Tenant (Modo Camaleón Heritage) */}
           <Route path="/c/:slug" element={<PublicClubLayout />}>
             <Route index element={<PublicClubHome />} />
