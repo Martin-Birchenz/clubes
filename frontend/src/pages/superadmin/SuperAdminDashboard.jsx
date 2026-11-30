@@ -67,6 +67,7 @@ export default function SuperAdminDashboard() {
   useEffect(() => {
     sessionStorage.removeItem("cd_impersonate_tenant_id");
     sessionStorage.removeItem("cd_impersonate_tenant_name");
+    sessionStorage.removeItem("cd_impersonate_tenant_slug");
     fetchTenants();
   }, []);
 
@@ -121,6 +122,7 @@ export default function SuperAdminDashboard() {
   const handleImpersonate = (tenant) => {
     sessionStorage.setItem("cd_impersonate_tenant_id", String(tenant.id));
     sessionStorage.setItem("cd_impersonate_tenant_name", tenant.name);
+    sessionStorage.setItem("cd_impersonate_tenant_slug", tenant.slug);
     navigate("/admin");
   };
 
@@ -138,7 +140,6 @@ export default function SuperAdminDashboard() {
 
   return (
     <div className="min-h-screen bg-slate-100/80 text-slate-900">
-      {/* Topbar congruente con Login y AdminLayout */}
       <header className="bg-[#070B14] text-white px-6 py-4 border-b border-white/10">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -161,7 +162,7 @@ export default function SuperAdminDashboard() {
 
           <div className="flex items-center gap-3">
             <Link
-              to="/"
+              to="/promo"
               target="_blank"
               className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-emerald-400 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/10 transition"
             >
@@ -184,7 +185,6 @@ export default function SuperAdminDashboard() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-8 space-y-6">
-        {/* KPIs Comerciales */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 flex items-center gap-4">
             <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600">
@@ -241,7 +241,6 @@ export default function SuperAdminDashboard() {
           </div>
         )}
 
-        {/* Tabla de Clubes */}
         <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
           <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -364,7 +363,6 @@ export default function SuperAdminDashboard() {
         </div>
       </main>
 
-      {/* Modal Alta Rápida de Club */}
       {showModal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl my-8">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -14,44 +14,45 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import api from "../config/api";
 import { useAuth } from "../context/AuthContext";
 
 export default function AdminLayout() {
-  const { user, logout, exitSupportMode } = useAuth();
+  const { user, logout, hasModule } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const roleCode = (user?.roleCode || user?.role || "").toLowerCase();
-  const isSuperAdmin = roleCode === "superadmin";
-  const isFullAdmin =
-    isSuperAdmin ||
-    ["admin", "admin_club", "club_admin", "presidente", "secretaria"].includes(
-      roleCode,
-    );
-
+  const isSuperAdmin = user?.roleCode === "superadmin";
   const impersonatedName = sessionStorage.getItem("cd_impersonate_tenant_name");
   const impersonatedSlug = sessionStorage.getItem("cd_impersonate_tenant_slug");
-  const activeClubSlug =
-    impersonatedSlug || user?.tenantSlug || user?.slug || "";
 
-  const rawPermissions = user?.permissions;
-  const permissions = Array.isArray(rawPermissions)
-    ? rawPermissions
-    : typeof rawPermissions === "string"
-      ? (() => {
-          try {
-            const parsed = JSON.parse(rawPermissions);
-            return Array.isArray(parsed) ? parsed : [];
-          } catch {
-            return [];
+  const [clubInfo, setClubInfo] = useState({
+    name: impersonatedName || user?.tenantName || "Club Deportivo",
+    slug: impersonatedSlug || user?.tenantSlug || user?.slug || "",
+  });
+
+  useEffect(() => {
+    setClubInfo({
+      name: impersonatedName || user?.tenantName || "Club Deportivo",
+      slug: impersonatedSlug || user?.tenantSlug || user?.slug || "",
+    });
+
+    // Si el token del admin del club no traía el slug, lo consultamos de su configuración
+    if (!impersonatedSlug && !user?.tenantSlug && !user?.slug) {
+      api
+        .get("/admin/site")
+        .then(({ data }) => {
+          const tenantData = data?.data?.tenant || data?.data;
+          if (tenantData?.slug) {
+            setClubInfo((prev) => ({
+              name: tenantData.name || prev.name,
+              slug: tenantData.slug,
+            }));
           }
-        })()
-      : [];
-
-  const canAccess = (requiredModule) => {
-    if (isFullAdmin || permissions.includes("all")) return true;
-    return permissions.includes(requiredModule);
-  };
+        })
+        .catch(() => {});
+    }
+  }, [impersonatedName, impersonatedSlug, user]);
 
   const navItems = [
     {
@@ -93,7 +94,9 @@ export default function AdminLayout() {
     },
   ];
 
-  const visibleItems = navItems.filter((item) => canAccess(item.module));
+  const visibleItems = navItems.filter((item) =>
+    typeof hasModule === "function" ? hasModule(item.module) : true,
+  );
 
   const handleLogout = () => {
     logout();
@@ -104,9 +107,6 @@ export default function AdminLayout() {
     sessionStorage.removeItem("cd_impersonate_tenant_id");
     sessionStorage.removeItem("cd_impersonate_tenant_name");
     sessionStorage.removeItem("cd_impersonate_tenant_slug");
-    if (typeof exitSupportMode === "function") {
-      exitSupportMode();
-    }
     navigate("/superadmin");
   };
 
@@ -117,8 +117,7 @@ export default function AdminLayout() {
           <div className="flex items-center gap-2 truncate">
             <ShieldAlert className="h-4 w-4 shrink-0" />
             <span className="truncate">
-              MODO SOPORTE MB SOFTWARE —{" "}
-              {impersonatedName || "Vista de Administración"}
+              MODO SOPORTE MB SOFTWARE — {clubInfo.name}
             </span>
           </div>
           <button
@@ -154,24 +153,24 @@ export default function AdminLayout() {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 space-y-2">
+              <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2.5 space-y-2">
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-slate-400">
                     Institución Activa
                   </p>
                   <h1 className="font-extrabold text-sm truncate mt-0.5 text-white">
-                    {impersonatedName || user?.tenantName || "Club Deportivo"}
+                    {clubInfo.name}
                   </h1>
                 </div>
 
-                {activeClubSlug && (
+                {clubInfo.slug && (
                   <a
-                    href={`/c/${activeClubSlug}`}
+                    href={`/c/${clubInfo.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-1.5 bg-white/[0.07] hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 border border-white/10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition"
+                    className="w-full inline-flex items-center justify-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-400/30 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition"
                   >
-                    <ExternalLink className="h-3 w-3" />
+                    <ExternalLink className="h-3.5 w-3.5" />
                     Ver Portal Público
                   </a>
                 )}
