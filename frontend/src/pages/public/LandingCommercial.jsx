@@ -445,113 +445,35 @@ export default function LandingCommercial() {
         </div>
       </section>
 
-      {/* C. DEMOSTRACIÓN DEL SISTEMA */}
-      <section id="demo" className="py-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-emerald-400">
-              Recorrido guiado
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              Mirá cómo funciona SportCore en 90 segundos
-            </h2>
-            <p className="text-sm text-slate-400">
-              Conocé el flujo completo: desde el alta del socio y el carnet QR
-              hasta el control diario de caja y canchas.
-            </p>
-          </div>
+      {/* BLOQUE VIDEO DEMO EN ACCIÓN */}
+      <section
+        id="video-demo"
+        className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16"
+      >
+        <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 border border-emerald-400/20 px-3 py-1 rounded-full">
+            Mirá cómo funciona
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Todo tu club ordenado en una sola pantalla
+          </h2>
+          <p className="text-sm text-slate-400">
+            Recorrido rápido por el portal del socio, control de portería QR,
+            turnero online y caja de cantina.
+          </p>
+        </div>
 
-          <div className="rounded-3xl bg-[#0F172A] border border-white/15 overflow-hidden shadow-2xl">
-            {!demoPlaying ? (
-              <div className="relative aspect-video bg-gradient-to-br from-[#0B1324] via-[#0F1E36] to-[#070B14] flex flex-col items-center justify-center p-6 text-center">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.16),transparent_65%)]" />
-                <button
-                  type="button"
-                  onClick={() => setDemoPlaying(true)}
-                  aria-label="Reproducir demostración"
-                  className="relative z-10 h-20 w-20 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-2xl shadow-emerald-500/30 transition transform hover:scale-105 cursor-pointer"
-                >
-                  <Play className="h-8 w-8 fill-current ml-1" />
-                </button>
-                <p className="relative z-10 mt-5 text-base sm:text-lg font-extrabold text-white">
-                  Demostración interactiva del sistema
-                </p>
-                <p className="relative z-10 text-xs text-slate-400 mt-1 max-w-md">
-                  Explorá el recorrido o solicitá una demostración en vivo
-                  personalizada con el escudo de tu club.
-                </p>
-              </div>
-            ) : (
-              <div className="p-6 sm:p-10 space-y-6">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-                    Recorrido Interactivo • Flujo Operativo
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setDemoPlaying(false)}
-                    className="text-xs text-slate-400 hover:text-white cursor-pointer"
-                  >
-                    Cerrar vista
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-[#070B14] border border-white/10 rounded-2xl p-5 space-y-2">
-                    <span className="text-xs font-extrabold text-emerald-400">
-                      01. Carga Masiva
-                    </span>
-                    <h3 className="font-bold text-white text-base">
-                      Importación desde Excel
-                    </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">
-                      Subís la planilla del club y el sistema crea
-                      automáticamente los legajos, categorías y códigos QR
-                      únicos de cada socio.
-                    </p>
-                  </div>
-                  <div className="bg-[#070B14] border border-white/10 rounded-2xl p-5 space-y-2">
-                    <span className="text-xs font-extrabold text-emerald-400">
-                      02. Autogestión Socio
-                    </span>
-                    <h3 className="font-bold text-white text-base">
-                      Portal Público + Carnet QR
-                    </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">
-                      El socio ingresa con su DNI, descarga su carnet digital,
-                      copia el alias de pago o reserva cancha por WhatsApp.
-                    </p>
-                  </div>
-                  <div className="bg-[#070B14] border border-white/10 rounded-2xl p-5 space-y-2">
-                    <span className="text-xs font-extrabold text-emerald-400">
-                      03. Control en Tiempo Real
-                    </span>
-                    <h3 className="font-bold text-white text-base">
-                      Tesorería, Cantina y Portería
-                    </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">
-                      Cada cobro actualiza el estado del socio al instante y
-                      queda reflejado en el tablero de la Comisión Directiva.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-2 flex justify-center">
-                  <a
-                    href={buildWaLink(
-                      "Hola Martín! Vi el recorrido de SportCore y me gustaría coordinar una demo en vivo para nuestro club.",
-                    )}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-6 py-3 rounded-xl text-xs font-extrabold transition"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    Pedir demostración en vivo por WhatsApp
-                  </a>
-                </div>
-              </div>
-            )}
-          </div>
+        <div className="relative rounded-3xl overflow-hidden border border-white/15 bg-slate-950 shadow-2xl shadow-emerald-500/10">
+          <video
+            src="/videos/demo-sportcore.mp4"
+            poster="/logo-sport.webp"
+            controls
+            playsInline
+            preload="metadata"
+            className="w-full aspect-video object-cover bg-black"
+          >
+            Tu navegador no soporta la reproducción de video.
+          </video>
         </div>
       </section>
 
