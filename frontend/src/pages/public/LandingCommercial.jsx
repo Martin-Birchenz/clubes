@@ -14,7 +14,6 @@ import {
   MessageCircle,
   Mail,
   Globe,
-  Instagram,
   ChevronDown,
   Clock,
   BarChart3,
@@ -29,6 +28,25 @@ const WHATSAPP_DISPLAY = "+54 9 11 7685-0348";
 const EMAIL_CONTACT = "birchenzmartin@gmail.com";
 const INSTAGRAM_HANDLE = "birchenz_martin_";
 const AGENCY_URL = "https://mbsoftware.com.ar";
+
+function InstagramIcon({ className = "h-4 w-4" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
 
 function buildWaLink(text) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -279,7 +297,6 @@ export default function LandingCommercial() {
           {/* Mockup Realista del Sistema */}
           <div className="lg:col-span-6">
             <div className="rounded-3xl bg-[#0F172A] border border-white/15 shadow-2xl overflow-hidden">
-              {/* Barra superior de navegador */}
               <div className="bg-[#070B14] px-4 py-3 border-b border-white/10 flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
@@ -294,7 +311,6 @@ export default function LandingCommercial() {
                 </span>
               </div>
 
-              {/* Contenido visual simulado del dashboard real */}
               <div className="p-5 sm:p-6 space-y-5">
                 <div className="flex items-center justify-between">
                   <div>
@@ -310,7 +326,6 @@ export default function LandingCommercial() {
                   </span>
                 </div>
 
-                {/* 3 KPI cards */}
                 <div className="grid grid-cols-3 gap-3">
                   <div className="bg-[#070B14] border border-white/10 rounded-2xl p-3.5">
                     <p className="text-[10px] text-slate-400 uppercase font-bold">
@@ -345,7 +360,6 @@ export default function LandingCommercial() {
                   </div>
                 </div>
 
-                {/* Mini Carnet Digital QR + Portería */}
                 <div className="bg-gradient-to-r from-emerald-500/15 to-teal-500/10 border border-emerald-400/25 rounded-2xl p-4 flex items-center justify-between gap-4">
                   <div className="space-y-1">
                     <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
@@ -1048,13 +1062,12 @@ export default function LandingCommercial() {
                 rel="noreferrer"
                 className="flex items-center gap-3 p-4 rounded-2xl bg-[#0F172A] border border-white/10 text-slate-200 hover:border-white/25 transition text-xs font-semibold"
               >
-                <Instagram className="h-4 w-4 text-emerald-400 shrink-0" />
+                <InstagramIcon className="h-4 w-4 text-emerald-400 shrink-0" />
                 <span>@{INSTAGRAM_HANDLE}</span>
               </a>
             </div>
           </div>
 
-          {/* Formulario sencillo de solicitud */}
           <div className="lg:col-span-7 bg-[#0F172A] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl">
             <h3 className="text-xl font-extrabold text-white mb-1">
               Solicitar demostración personalizada
@@ -1215,9 +1228,9 @@ export default function LandingCommercial() {
               href={`https://instagram.com/${INSTAGRAM_HANDLE}`}
               target="_blank"
               rel="noreferrer"
-              className="hover:text-white transition"
+              className="inline-flex items-center gap-1 hover:text-white transition"
             >
-              @{INSTAGRAM_HANDLE}
+              <InstagramIcon className="h-3.5 w-3.5" /> @{INSTAGRAM_HANDLE}
             </a>
             <Link
               to="/login"
