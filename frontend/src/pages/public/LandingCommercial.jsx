@@ -9,6 +9,7 @@ import {
   Smartphone,
   Bot,
   CheckCircle2,
+  XCircle,
   ArrowRight,
   Play,
   MessageCircle,
@@ -21,6 +22,8 @@ import {
   Send,
   Sparkles,
   Lock,
+  ScanLine,
+  Receipt,
 } from "lucide-react";
 
 const WHATSAPP_NUMBER = "5491176850348";
@@ -54,7 +57,8 @@ function buildWaLink(text) {
 
 export default function LandingCommercial() {
   const [activePreview, setActivePreview] = useState("admin");
-  const [demoPlaying, setDemoPlaying] = useState(false);
+  const [qrDemoValid, setQrDemoValid] = useState(true);
+  const [opsTab, setOpsTab] = useState("turnos");
   const [leadForm, setLeadForm] = useState({
     clubName: "",
     contactName: "",
@@ -172,18 +176,16 @@ export default function LandingCommercial() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100 selection:bg-emerald-400 selection:text-slate-950">
+    <div className="min-h-screen scroll-smooth bg-[#070B14] text-slate-100 selection:bg-emerald-400 selection:text-slate-950">
       {/* NAVBAR COMERCIAL */}
       <header className="sticky top-0 z-40 bg-[#070B14]/85 backdrop-blur-md border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <a href="#top" className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-1.5 flex items-center justify-center">
-              <img
-                src="/logo-sport.png"
-                alt="SportCore"
-                className="h-full w-full object-contain"
-              />
-            </div>
+            <img
+              src="/logo-sport.png"
+              alt="SportCore"
+              className="h-9 w-9 object-contain"
+            />
             <div>
               <span className="font-extrabold text-base tracking-tight text-white block leading-none">
                 SportCore
@@ -197,6 +199,9 @@ export default function LandingCommercial() {
           <nav className="hidden md:flex items-center gap-7 text-xs font-semibold text-slate-300">
             <a href="#problema" className="hover:text-emerald-400 transition">
               Soluciones
+            </a>
+            <a href="#demo" className="hover:text-emerald-400 transition">
+              Operación en Vivo
             </a>
             <a href="#modulos" className="hover:text-emerald-400 transition">
               Módulos
@@ -271,7 +276,6 @@ export default function LandingCommercial() {
               </a>
               <a
                 href="#demo"
-                onClick={() => setDemoPlaying(true)}
                 className="inline-flex items-center justify-center gap-2 bg-white/[0.06] hover:bg-white/[0.1] border border-white/15 text-white px-6 py-3.5 rounded-2xl text-sm font-bold transition"
               >
                 <Play className="h-4 w-4 text-emerald-400" />
@@ -446,35 +450,297 @@ export default function LandingCommercial() {
         </div>
       </section>
 
-      {/* BLOQUE VIDEO DEMO EN ACCIÓN */}
+      {/* C. SIMULACIÓN INTERACTIVA DE OPERACIONES REALES (DOS PANTALLAS EN VIVO) */}
       <section
         id="demo"
-        className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16"
+        className="max-w-6xl mx-auto px-4 sm:px-6 py-20 scroll-mt-16"
       >
-        <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
+        <div className="text-center max-w-2xl mx-auto mb-12 space-y-2.5">
           <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 border border-emerald-400/20 px-3 py-1 rounded-full">
-            Mirá cómo funciona
+            <ScanLine className="h-3.5 w-3.5" />
+            Simulación Interactiva en Vivo
           </span>
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Todo tu club ordenado en una sola pantalla
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Probá cómo opera tu club en tiempo real
           </h2>
           <p className="text-sm text-slate-400">
-            Recorrido rápido por el portal del socio, control de portería QR,
-            turnero online y caja de cantina.
+            Hacé clic dentro de cada simulación para ver el control de acceso QR
+            en portería y la gestión diaria de canchas y cantina.
           </p>
         </div>
 
-        <div className="relative rounded-3xl overflow-hidden border border-white/15 bg-slate-950 shadow-2xl shadow-emerald-500/10">
-          <video
-            src="/videos/demo-sportcore.mp4"
-            poster="/logo-sport.png"
-            controls
-            playsInline
-            preload="metadata"
-            className="w-full aspect-video object-cover bg-black"
-          >
-            Tu navegador no soporta la reproducción de video.
-          </video>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* CAPTURA SIMULADA 1: PORTERÍA QR Y CARNET DIGITAL (MÓVIL) */}
+          <div className="lg:col-span-5 rounded-3xl bg-[#0F172A] border border-white/15 p-6 shadow-2xl flex flex-col justify-between space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 block">
+                  Simulación 01 • Celular en Portería / Pileta
+                </span>
+                <h3 className="text-base font-extrabold text-white">
+                  Validación de Carnet QR
+                </h3>
+              </div>
+              <div className="inline-flex rounded-lg bg-[#070B14] p-1 border border-white/10 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setQrDemoValid(true)}
+                  className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                    qrDemoValid
+                      ? "bg-emerald-500 text-slate-950 font-extrabold"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  Al día
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQrDemoValid(false)}
+                  className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                    !qrDemoValid
+                      ? "bg-red-500 text-white font-extrabold"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  Deudor
+                </button>
+              </div>
+            </div>
+
+            {/* Marco tipo Smartphone */}
+            <div className="mx-auto w-full max-w-[300px] rounded-[28px] bg-[#070B14] border-2 border-white/15 p-4 space-y-4 shadow-inner">
+              <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-white/10 pb-2.5">
+                <span className="font-bold text-white">Acceso Predio Sur</span>
+                <span className="font-mono text-[10px] text-emerald-400">
+                  DNI 36.418.902
+                </span>
+              </div>
+
+              {qrDemoValid ? (
+                <div className="rounded-2xl bg-emerald-500/15 border border-emerald-400/50 p-4 text-center space-y-2 transition-all">
+                  <CheckCircle2 className="h-10 w-10 text-emerald-400 mx-auto" />
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                    Ingreso Habilitado
+                  </p>
+                  <p className="text-sm font-extrabold text-white">
+                    Martín Birchenz • Socio #0412
+                  </p>
+                  <p className="text-[11px] text-slate-300">
+                    Categoría: Activo Mayor • Cuota Dic. Paga
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-red-500/15 border border-red-400/50 p-4 text-center space-y-2 transition-all">
+                  <XCircle className="h-10 w-10 text-red-400 mx-auto" />
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-red-300">
+                    Cuota Vencida (2 meses)
+                  </p>
+                  <p className="text-sm font-extrabold text-white">
+                    Diego Rodríguez • Socio #0819
+                  </p>
+                  <p className="text-[11px] text-slate-300">
+                    Saldo pendiente: $24.000 • Derivado a Secretaría
+                  </p>
+                </div>
+              )}
+
+              <div className="bg-white/[0.03] border border-white/10 rounded-xl p-3 flex items-center justify-between text-xs">
+                <div>
+                  <span className="text-[10px] text-slate-400 block">
+                    Autogestión del Socio
+                  </span>
+                  <span className="font-bold text-white">
+                    Alias: club.modelo.mp
+                  </span>
+                </div>
+                <span className="text-[10px] font-extrabold bg-white/10 text-emerald-300 px-2.5 py-1 rounded-md">
+                  QR Único
+                </span>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-400 text-center">
+              Probá alternar entre{" "}
+              <strong className="text-white">Al día</strong> y{" "}
+              <strong className="text-white">Deudor</strong> para simular el
+              escaneo en puerta.
+            </p>
+          </div>
+
+          {/* CAPTURA SIMULADA 2: TURNERO DE CANCHAS Y CAJA CANTINA (PANEL WEB) */}
+          <div className="lg:col-span-7 rounded-3xl bg-[#0F172A] border border-white/15 p-6 shadow-2xl flex flex-col justify-between space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 block">
+                  Simulación 02 • Panel Administrativo Web
+                </span>
+                <h3 className="text-base font-extrabold text-white">
+                  Agenda de Canchas y Caja Diaria
+                </h3>
+              </div>
+
+              <div className="inline-flex rounded-xl bg-[#070B14] p-1 border border-white/10 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setOpsTab("turnos")}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                    opsTab === "turnos"
+                      ? "bg-emerald-500 text-slate-950 font-extrabold"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  <CalendarDays className="h-3.5 w-3.5" />
+                  Turnos Hoy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpsTab("cantina")}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                    opsTab === "cantina"
+                      ? "bg-emerald-500 text-slate-950 font-extrabold"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  <Receipt className="h-3.5 w-3.5" />
+                  Caja Cantina
+                </button>
+              </div>
+            </div>
+
+            {opsTab === "turnos" ? (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-xs text-slate-400 px-1">
+                  <span>Grilla en vivo • Cancha Pádel 1 & Fútbol 5</span>
+                  <span className="text-emerald-400 font-bold">
+                    Tarifa Socio aplicada (-20%)
+                  </span>
+                </div>
+
+                {[
+                  {
+                    time: "18:00 - 19:30",
+                    court: "Pádel Cristal 1",
+                    player: "Lucas Gómez (Socio)",
+                    price: "$12.000",
+                    status: "Confirmado",
+                    badge:
+                      "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
+                  },
+                  {
+                    time: "19:30 - 21:00",
+                    court: "Pádel Cristal 1",
+                    player: "Horario Disponible",
+                    price: "Reservar vía WA",
+                    status: "Libre",
+                    badge: "bg-sky-500/15 text-sky-300 border-sky-400/30",
+                  },
+                  {
+                    time: "21:00 - 22:00",
+                    court: "Fútbol 5 Techada",
+                    player: "Equipo Los Pinos (Invitado)",
+                    price: "$28.000",
+                    status: "Señado 50%",
+                    badge: "bg-amber-500/15 text-amber-300 border-amber-400/30",
+                  },
+                ].map((slot, i) => (
+                  <div
+                    key={i}
+                    className="rounded-2xl bg-[#070B14] border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-mono font-extrabold text-emerald-400">
+                          {slot.time}
+                        </span>
+                        <span className="text-xs text-slate-500">•</span>
+                        <span className="text-xs font-bold text-slate-300">
+                          {slot.court}
+                        </span>
+                      </div>
+                      <p className="text-sm font-extrabold text-white">
+                        {slot.player}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-3">
+                      <span className="text-xs font-bold text-slate-300">
+                        {slot.price}
+                      </span>
+                      <span
+                        className={`text-[11px] font-extrabold px-2.5 py-1 rounded-lg border ${slot.badge}`}
+                      >
+                        {slot.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="rounded-2xl bg-[#070B14] border border-white/10 p-3.5">
+                    <span className="text-[10px] uppercase font-bold text-slate-400">
+                      Efectivo en Caja
+                    </span>
+                    <p className="text-lg font-extrabold text-white mt-1">
+                      $84.500
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-[#070B14] border border-white/10 p-3.5">
+                    <span className="text-[10px] uppercase font-bold text-slate-400">
+                      Transferencias
+                    </span>
+                    <p className="text-lg font-extrabold text-emerald-400 mt-1">
+                      $112.000
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-[#070B14] border border-white/10 p-3.5">
+                    <span className="text-[10px] uppercase font-bold text-slate-400">
+                      Gastos / Proveed.
+                    </span>
+                    <p className="text-lg font-extrabold text-red-300 mt-1">
+                      -$18.000
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-[#070B14] border border-white/10 p-4 space-y-2.5 text-xs">
+                  <div className="flex justify-between items-center border-b border-white/10 pb-2">
+                    <span className="font-bold text-white">
+                      Últimos movimientos del turno • Buffet Central
+                    </span>
+                    <span className="text-emerald-400 font-bold">
+                      Caja #14 Abierta
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-slate-300">
+                    <span>Ticket #108 • 2 Gatorade + 1 Agua</span>
+                    <span className="font-bold text-white">+$6.500 (MP)</span>
+                  </div>
+                  <div className="flex justify-between text-slate-300">
+                    <span>Ticket #107 • 4 Choripanes + Gaseosa 2L</span>
+                    <span className="font-bold text-white">
+                      +$15.000 (Efectivo)
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-red-300">
+                    <span>Egreso • Compra hielo y panadería</span>
+                    <span className="font-bold">-$18.000 (Efectivo)</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between pt-1 text-xs text-slate-400">
+              <span>Datos sincronizados en tiempo real con Tesorería</span>
+              <a
+                href="#contacto"
+                className="inline-flex items-center gap-1 text-emerald-400 font-extrabold hover:underline"
+              >
+                Probar demo guiada <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
