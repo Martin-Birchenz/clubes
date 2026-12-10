@@ -1,6 +1,24 @@
 const jwt = require("jsonwebtoken");
+const pool = require("../config/db.js");
 
-const authenticate = (req, res, next) => {
+const parsePermissions = (raw) => {
+  if (!raw) return {};
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }
+  return raw;
+};
+
+/**
+ * Verifica el JWT y recarga usuario y rol desde la base en cada request.
+ * Así, desactivar un usuario o cambiarle el rol tiene efecto inmediato
+ * (antes el token seguía valiendo con los permisos viejos hasta 12 h).
+ */
+const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -10,21 +28,40 @@ const authenticate = (req, res, next) => {
       throw error;
     }
 
-    const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const token = authHeader.slice(7);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
+
+    const [rows] = await pool.query(
+      `SELECT u.id, u.tenant_id, u.is_active, r.code AS role_code, r.permissions
+       FROM users u
+       JOIN roles r ON r.id = u.role_id
+       WHERE u.id = ?
+       LIMIT 1`,
+      [decoded.userId],
+    );
+
+    const user = rows[0];
+    if (!user || !user.is_active) {
+      const error = new Error("Sesión inválida o usuario desactivado");
+      error.statusCode = 401;
+      throw error;
+    }
 
     req.user = {
-      userId: decoded.userId,
-      tenantId: decoded.tenantId ?? null,
-      roleCode: decoded.roleCode,
-      permissions: decoded.permissions || {},
+      userId: user.id,
+      tenantId: user.tenant_id ?? null,
+      roleCode: user.role_code,
+      permissions: parsePermissions(user.permissions),
     };
 
     next();
   } catch (error) {
     if (
       error.name === "JsonWebTokenError" ||
-      error.name === "TokenExpiredError"
+      error.name === "TokenExpiredError" ||
+      error.name === "NotBeforeError"
     ) {
       error.statusCode = 401;
       error.message = "Sesión inválida o expirada";
@@ -33,4 +70,4 @@ const authenticate = (req, res, next) => {
   }
 };
 
-module.exports = { authenticate };
+module.exports = { authenticate, parsePermissions };

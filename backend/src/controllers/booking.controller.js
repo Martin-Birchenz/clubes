@@ -88,13 +88,18 @@ class BookingController {
 
   async updateReservation(req, res, next) {
     try {
-      const { status, paymentStatus } = req.body;
-      await bookingRepository.updateReservationStatus(
+      const { status, paymentStatus } = req.body; // validado por Zod
+      const updated = await bookingRepository.updateReservationStatus(
         req.tenantId,
         Number(req.params.id),
         status,
         paymentStatus,
       );
+      if (!updated) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Turno no encontrado" });
+      }
       return res
         .status(200)
         .json({ success: true, message: "Turno actualizado" });

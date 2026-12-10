@@ -26,19 +26,20 @@ export default function AdminLayout() {
   const impersonatedName = sessionStorage.getItem("cd_impersonate_tenant_name");
   const impersonatedSlug = sessionStorage.getItem("cd_impersonate_tenant_slug");
 
+  // El login devuelve user.tenant = { id, slug, name }
   const [clubInfo, setClubInfo] = useState({
-    name: impersonatedName || user?.tenantName || "Club Deportivo",
-    slug: impersonatedSlug || user?.tenantSlug || user?.slug || "",
+    name: impersonatedName || user?.tenant?.name || "Club Deportivo",
+    slug: impersonatedSlug || user?.tenant?.slug || "",
   });
 
   useEffect(() => {
     setClubInfo({
-      name: impersonatedName || user?.tenantName || "Club Deportivo",
-      slug: impersonatedSlug || user?.tenantSlug || user?.slug || "",
+      name: impersonatedName || user?.tenant?.name || "Club Deportivo",
+      slug: impersonatedSlug || user?.tenant?.slug || "",
     });
 
-    // Si el token del admin del club no traía el slug, lo consultamos de su configuración
-    if (!impersonatedSlug && !user?.tenantSlug && !user?.slug) {
+    // Sesiones viejas sin slug guardado: se consulta al backend
+    if (!impersonatedSlug && !user?.tenant?.slug) {
       api
         .get("/admin/site")
         .then(({ data }) => {
@@ -59,7 +60,7 @@ export default function AdminLayout() {
       to: "/admin",
       label: "Inicio / Resumen",
       icon: LayoutDashboard,
-      module: "members",
+      module: null,
       end: true,
     },
     {
@@ -84,7 +85,7 @@ export default function AdminLayout() {
       to: "/admin/porteria",
       label: "Portería QR",
       icon: QrCode,
-      module: "access_control",
+      module: ["access_control", "members"],
     },
     {
       to: "/admin/sitio",
@@ -95,7 +96,7 @@ export default function AdminLayout() {
   ];
 
   const visibleItems = navItems.filter((item) =>
-    typeof hasModule === "function" ? hasModule(item.module) : true,
+    !item.module || hasModule(item.module),
   );
 
   const handleLogout = () => {

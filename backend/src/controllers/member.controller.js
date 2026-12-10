@@ -1,16 +1,77 @@
 const memberRepository = require("../repositories/member.repository.js");
 const memberImportService = require("../services/memberImport.service.js");
 
+const STATUSES = ["active", "debtor", "suspended", "inactive"];
+
 class MemberController {
   async list(req, res, next) {
     try {
-      const { search = "", status = "" } = req.query;
+      const search = String(req.query.search || "").trim().slice(0, 80);
+      const status = STATUSES.includes(req.query.status) ? req.query.status : "";
       const members = await memberRepository.findAllByTenant(
         req.tenantId,
         search,
         status,
       );
       return res.status(200).json({ success: true, data: members });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getOne(req, res, next) {
+    try {
+      const memberId = Number(req.params.id);
+      const member = await memberRepository.findById(req.tenantId, memberId);
+      if (!member) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Socio no encontrado en este club" });
+      }
+      const payments = await memberRepository.getPayments(req.tenantId, memberId);
+      return res.status(200).json({ success: true, data: { ...member, payments } });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async create(req, res, next) {
+    try {
+      const member = await memberRepository.create(req.tenantId, req.body);
+      return res
+        .status(201)
+        .json({ success: true, message: "Socio dado de alta", data: member });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async update(req, res, next) {
+    try {
+      const member = await memberRepository.update(
+        req.tenantId,
+        Number(req.params.id),
+        req.body,
+      );
+      return res
+        .status(200)
+        .json({ success: true, message: "Datos del socio actualizados", data: member });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async regenerateQr(req, res, next) {
+    try {
+      const qrToken = await memberRepository.regenerateQr(
+        req.tenantId,
+        Number(req.params.id),
+      );
+      return res.status(200).json({
+        success: true,
+        message: "Se generó un carnet QR nuevo. El anterior dejó de funcionar.",
+        data: { qrToken },
+      });
     } catch (error) {
       next(error);
     }
@@ -29,19 +90,13 @@ class MemberController {
 
   async recordPayment(req, res, next) {
     try {
-      const memberId = Number(req.params.id);
-      const {
-        amount,
-        monthsCovered = 1,
-        paymentMethod = "efectivo",
-      } = req.body;
-
+      const { amount, monthsCovered, paymentMethod } = req.body; // validado por Zod
       const result = await memberRepository.registerPaymentAcid({
         tenantId: req.tenantId,
-        memberId,
+        memberId: Number(req.params.id),
         userId: req.user.userId,
-        amount: Number(amount),
-        monthsCovered: Number(monthsCovered),
+        amount,
+        monthsCovered,
         paymentMethod,
       });
 

@@ -1,0 +1,45 @@
+# Changelog
+
+## Bloque 1 — Seguridad y correcciones críticas (10/12/2026)
+
+### Seguridad
+- Validación Zod en todos los endpoints que mueven dinero o stock: cobros (meses 1–36, importe ≥ 0,
+  medio de pago válido), ventas (cantidad entera ≥ 1), productos, egresos, apertura/cierre de caja,
+  estado de turnos, FAQs, contenido del sitio y estado de suscripción.
+- Sesiones revocables: el JWT ya no transporta permisos; usuario y rol se recargan de la base en cada
+  request (desactivar o cambiar el rol tiene efecto inmediato).
+- Rate-limit en login (10 fallidos / 15 min), consulta pública por DNI (15 / 10 min) y resto de endpoints públicos.
+- Login con tiempo constante (no revela si el email existe).
+- Headers de seguridad (helmet), límite de tamaño de body, CORS configurable (`ALLOWED_ORIGINS`,
+  `ALLOW_VERCEL_PREVIEWS`), validación de ids numéricos en rutas.
+- Subida de archivos: sólo imágenes JPG/PNG/WEBP/GIF y sólo Administrador General.
+- Aislamiento multi-club en cantina: un club no puede abrir caja ni crear productos en el punto de venta de otro;
+  los egresos sólo se imputan a cajas abiertas del mismo club.
+- Bootstrap público con columnas explícitas (antes `SELECT tc.*` incluía `mp_access_token`); se eliminó la definición duplicada.
+- SSL a MySQL verificable con `DB_SSL_CA`.
+- Dependencias: `cloudinary` 1.x → 2.x (vulnerabilidad de inyección de argumentos); se quitaron `mercadopago` y
+  `multer-storage-cloudinary` (sin uso); `node_modules` del backend fuera del repositorio.
+
+### Correcciones
+- Editor del sitio: precarga el contenido actual y guarda en forma parcial (antes vaciaba lo no enviado).
+- Nuevo `GET /admin/site`; el link "Ver Portal Público" funciona para administradores de club.
+- Morosidad automática: el estado se deriva de `paid_until` al leer (listado, filtro, dashboard, portería, portal).
+- Zona horaria argentina para "hoy", vencimientos, turnos y KPIs del mes (antes UTC: de 21 a 24 h era "mañana").
+- Fechas `DATE` sin corrimiento de un día en pantalla.
+- Importador: rechaza filas cuyo N° de socio ya pertenece a otra persona (antes pisaba sus datos); máximo 5.000 filas; errores de archivo → 400.
+- Turnos: la hora de fin debe ser posterior a la de inicio.
+- Portería visible para Secretaría (módulos `access_control` o `members`); DNI tipeado con puntos se normaliza.
+- Un socio suspendido sigue suspendido aunque pague; un socio exento pero suspendido no ingresa.
+- Cierre de caja informa sobrante/faltante.
+
+### Funcionalidades
+- Alta y edición individual de socios (ficha con historial de pagos y regeneración de carnet QR).
+- Importe de cobro editable (descuentos, recargos, pagos parciales) y medio "Mercado Pago" manual.
+- Editor del sitio: escudo, colores, CBU, titular, Instagram y Facebook.
+- Dashboard: socios por vencer en 7 días y cantidad de cobros del mes.
+- Avisos (toasts) en lugar de `alert()`; errores de validación legibles.
+
+### Calidad
+- 13 tests de integración (`npm test` en `backend/`) contra MySQL/MariaDB.
+- Frontend: 0 errores de lint (antes 23).
+- `migrations/001` (índice, no destructiva, **no ejecutada en producción**).

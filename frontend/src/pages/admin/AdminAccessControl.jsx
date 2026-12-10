@@ -7,6 +7,8 @@ import {
   History,
 } from "lucide-react";
 import api from "../../config/api";
+import { notify } from "../../lib/notify";
+import { apiError, formatDate } from "../../lib/format";
 
 export default function AdminAccessControl() {
   const [checkpoint, setCheckpoint] = useState("Pileta / Natatorio");
@@ -45,7 +47,7 @@ export default function AdminAccessControl() {
       setCode("");
       loadLogs();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al validar acceso");
+      notify.error(apiError(err, "Error al validar acceso"));
     } finally {
       setScanning(false);
       inputRef.current?.focus();
@@ -134,9 +136,7 @@ export default function AdminAccessControl() {
                     <p className="text-xs opacity-80">
                       Categoría: {lastResult.member.categoryName}
                       {lastResult.member.paidUntil &&
-                        ` • Vigencia hasta: ${new Date(
-                          lastResult.member.paidUntil,
-                        ).toLocaleDateString("es-AR")}`}
+                        ` • Vigencia hasta: ${formatDate(lastResult.member.paidUntil)}`}
                     </p>
                   </div>
                 )}

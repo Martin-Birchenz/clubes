@@ -1,4 +1,5 @@
 const pool = require("../config/db.js");
+const { httpError } = require("../utils/httpError.js");
 
 class PosRepository {
   async getPointsOfSale(tenantId) {
@@ -7,6 +8,15 @@ class PosRepository {
       [tenantId],
     );
     return rows;
+  }
+
+  /** Garantiza que el punto de venta pertenezca al club (aislamiento multi-tenant). */
+  async assertPos(tenantId, posId) {
+    const [rows] = await pool.query(
+      "SELECT id FROM points_of_sale WHERE id = ? AND tenant_id = ? AND is_active = 1 LIMIT 1",
+      [posId, tenantId],
+    );
+    if (rows.length === 0) throw httpError(404, "Punto de venta no encontrado en este club");
   }
 
   async getOpenRegister(tenantId, posId) {
@@ -18,6 +28,7 @@ class PosRepository {
   }
 
   async openRegister({ tenantId, posId, userId, openingAmount }) {
+    await this.assertPos(tenantId, posId);
     const existing = await this.getOpenRegister(tenantId, posId);
     if (existing) {
       const err = new Error(
@@ -52,7 +63,13 @@ class PosRepository {
       err.statusCode = 404;
       throw err;
     }
-    return true;
+    const [[reg]] = await pool.query(
+      "SELECT expected_cash, declared_cash FROM cash_registers WHERE id = ? AND tenant_id = ?",
+      [registerId, tenantId],
+    );
+    const expected = Number(reg.expected_cash);
+    const declared = Number(reg.declared_cash);
+    return { expectedCash: expected, declaredCash: declared, difference: declared - expected };
   }
 
   async getProducts(tenantId, posId) {
@@ -67,6 +84,7 @@ class PosRepository {
     tenantId,
     { posId, name, skuOrSize, price, memberPrice, stock },
   ) {
+    await this.assertPos(tenantId, posId);
     const [res] = await pool.query(
       `INSERT INTO pos_products (tenant_id, pos_id, name, sku_or_size, price, member_price, stock)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -108,7 +126,7 @@ class PosRepository {
 
       for (const item of items) {
         const [prodRows] = await conn.query(
-          "SELECT id, name, price, stock FROM pos_products WHERE id = ? AND tenant_id = ? AND pos_id = ? FOR UPDATE",
+          "SELECT id, name, price, stock FROM pos_products WHERE id = ? AND tenant_id = ? AND pos_id = ? AND is_active = 1 FOR UPDATE",
           [item.productId, tenantId, posId],
         );
         if (prodRows.length === 0) {
@@ -164,8 +182,8 @@ class PosRepository {
       // 5. Si cobró en efectivo, sumar al efectivo esperado de la caja
       if (paymentMethod === "efectivo") {
         await conn.query(
-          "UPDATE cash_registers SET expected_cash = expected_cash + ? WHERE id = ?",
-          [totalAmount, registerId],
+          "UPDATE cash_registers SET expected_cash = expected_cash + ? WHERE id = ? AND tenant_id = ?",
+          [totalAmount, registerId, tenantId],
         );
       }
 
@@ -190,6 +208,15 @@ class PosRepository {
     const conn = await pool.getConnection();
     try {
       await conn.beginTransaction();
+
+      // El egreso sólo puede imputarse a una caja abierta del mismo club
+      if (registerId) {
+        const [reg] = await conn.query(
+          "SELECT id FROM cash_registers WHERE id = ? AND tenant_id = ? AND status = 'open' FOR UPDATE",
+          [registerId, tenantId],
+        );
+        if (reg.length === 0) throw httpError(409, "La caja indicada no está abierta");
+      }
 
       await conn.query(
         `INSERT INTO cash_expenses (tenant_id, register_id, recorded_by_user_id, category, description, amount, expense_date)

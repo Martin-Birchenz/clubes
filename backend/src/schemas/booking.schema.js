@@ -20,7 +20,10 @@ const createFacilitySchema = z.object({
   memberDiscountPercent: z.number().int().min(0).max(100).default(0),
 });
 
-const createReservationSchema = z.object({
+const toHms = (t) => (t.length === 5 ? `${t}:00` : t);
+
+const createReservationSchema = z
+  .object({
   facilityId: z.number().int().positive(),
   memberId: z.number().int().positive().nullable().optional(),
   clientName: z.string().min(2).max(120).trim(),
@@ -36,7 +39,16 @@ const createReservationSchema = z.object({
   customPrice: z.number().nonnegative().optional(),
   paymentStatus: z.enum(["pending", "partial", "paid"]).default("pending"),
   notes: z.string().max(255).optional().nullable(),
-});
+  })
+  .transform((o) => ({
+    ...o,
+    startTime: toHms(o.startTime),
+    endTime: toHms(o.endTime),
+  }))
+  .refine((o) => o.endTime > o.startTime, {
+    message: "La hora de fin debe ser posterior a la de inicio",
+    path: ["endTime"],
+  });
 
 module.exports = {
   createDisciplineSchema,

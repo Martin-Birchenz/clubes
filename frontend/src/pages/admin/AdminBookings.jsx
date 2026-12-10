@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Calendar, Plus, CheckCircle2, XCircle, Settings } from "lucide-react";
 import api from "../../config/api";
+import { notify } from "../../lib/notify";
+import { apiError } from "../../lib/format";
 
 export default function AdminBookings() {
   const today = new Date().toISOString().split("T")[0];
@@ -109,7 +111,7 @@ export default function AdminBookings() {
       setNewDisciplineName("");
       await loadBaseData();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al crear disciplina");
+      notify.error(apiError(err, "Error al crear disciplina"));
     }
   };
 
@@ -125,7 +127,7 @@ export default function AdminBookings() {
       setNewFacility((prev) => ({ ...prev, name: "" }));
       await loadBaseData();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al crear cancha/espacio");
+      notify.error(apiError(err, "Error al crear cancha/espacio"));
     }
   };
 
@@ -152,7 +154,7 @@ export default function AdminBookings() {
       }));
       loadReservations();
     } catch (err) {
-      alert(err.response?.data?.message || "No se pudo reservar el turno");
+      notify.error(apiError(err, "No se pudo reservar el turno"));
     }
   };
 
@@ -161,7 +163,7 @@ export default function AdminBookings() {
       await api.patch(`/admin/reservations/${id}`, payload);
       loadReservations();
     } catch (err) {
-      alert("Error al actualizar turno");
+      notify.error(apiError(err, "Error al actualizar turno"));
     }
   };
 

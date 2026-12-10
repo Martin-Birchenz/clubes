@@ -7,6 +7,8 @@ const {
   loginSchema,
   createTenantSchema,
 } = require("../schemas/tenant.schema.js");
+const { updateTenantStatusSchema } = require("../schemas/admin.schema.js");
+const { loginLimiter, publicLimiter, memberLookupLimiter } = require("../middlewares/rateLimit.middleware.js");
 const { resolvePublicTenant } = require("../middlewares/tenant.middleware.js");
 const publicMemberController = require("../controllers/publicMember.controller.js");
 const publicBookingController = require("../controllers/publicBooking.controller.js");
@@ -14,12 +16,12 @@ const publicBookingController = require("../controllers/publicBooking.controller
 const router = Router();
 
 // Auth
-router.post("/auth/login", validate(loginSchema), (req, res, next) =>
+router.post("/auth/login", loginLimiter, validate(loginSchema), (req, res, next) =>
   tenantController.login(req, res, next),
 );
 
 // Público (Modo Camaleón + Feature Flags)
-router.get("/public/c/:slug/bootstrap", (req, res, next) =>
+router.get("/public/c/:slug/bootstrap", publicLimiter, (req, res, next) =>
   tenantController.getPublicBootstrap(req, res, next),
 );
 
@@ -41,16 +43,19 @@ router.patch(
   "/superadmin/tenants/:id/status",
   authenticate,
   requireSuperAdmin,
+  validate(updateTenantStatusSchema),
   (req, res, next) => tenantController.updateStatus(req, res, next),
 );
 router.get(
   "/public/c/:slug/members/:dni",
+  memberLookupLimiter,
   resolvePublicTenant,
   (req, res, next) => publicMemberController.lookupByDni(req, res, next),
 );
 
 router.get(
   "/public/c/:slug/bookings/availability",
+  publicLimiter,
   resolvePublicTenant,
   (req, res, next) => publicBookingController.getAvailability(req, res, next),
 );

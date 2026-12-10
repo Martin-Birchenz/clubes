@@ -10,6 +10,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import api from "../../config/api";
+import { formatDate } from "../../lib/format";
 import { useTenant } from "../../context/TenantContext";
 
 export default function MemberPortal() {
@@ -169,7 +170,7 @@ export default function MemberPortal() {
                   <p className="text-xs opacity-80 mt-0.5">
                     Vigencia cubierta hasta:{" "}
                     <strong>
-                      {new Date(member.paid_until).toLocaleDateString("es-AR")}
+                      {formatDate(member.paid_until)}
                     </strong>
                   </p>
                 )}

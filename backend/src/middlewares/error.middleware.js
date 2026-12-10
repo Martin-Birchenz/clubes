@@ -19,6 +19,24 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res
+      .status(413)
+      .json({ success: false, message: "El archivo supera el tamaño máximo (5 MB)" });
+  }
+
+  if (err.type === "entity.too.large") {
+    return res
+      .status(413)
+      .json({ success: false, message: "La solicitud es demasiado grande" });
+  }
+
+  if (err.type === "entity.parse.failed") {
+    return res
+      .status(400)
+      .json({ success: false, message: "JSON mal formado" });
+  }
+
   const statusCode = err.statusCode || 500;
   const message =
     statusCode === 500 && process.env.NODE_ENV === "production"

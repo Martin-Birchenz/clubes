@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   ShoppingCart,
-  Plus,
   Trash2,
   Lock,
   Unlock,
@@ -9,6 +8,8 @@ import {
   PackagePlus,
 } from "lucide-react";
 import api from "../../config/api";
+import { notify } from "../../lib/notify";
+import { apiError, formatMoney } from "../../lib/format";
 
 export default function AdminCanteen() {
   const [posList, setPosList] = useState([]);
@@ -20,7 +21,6 @@ export default function AdminCanteen() {
   const [paymentMethod, setPaymentMethod] = useState("efectivo");
 
   const [openingAmount, setOpeningAmount] = useState("0");
-  const [declaredCash, setDeclaredCash] = useState("");
   const [showProductModal, setShowProductModal] = useState(false);
   const [showExpenseModal, setShowExpenseModal] = useState(false);
 
@@ -73,7 +73,7 @@ export default function AdminCanteen() {
       });
       loadStatus();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al abrir caja");
+      notify.error(apiError(err, "Error al abrir caja"));
     }
   };
 
@@ -88,13 +88,19 @@ export default function AdminCanteen() {
     if (declared === null) return;
 
     try {
-      await api.post(`/admin/pos/registers/${register.id}/close`, {
-        declaredCash: Number(declared),
+      const { data } = await api.post(`/admin/pos/registers/${register.id}/close`, {
+        declaredCash: String(declared).replace(",", "."),
       });
+      const diff = Number(data.data?.difference || 0);
+      if (Math.abs(diff) < 0.01) notify.success("Caja cerrada sin diferencias");
+      else
+        notify.info(
+          `Caja cerrada con ${diff > 0 ? "sobrante" : "faltante"} de ${formatMoney(Math.abs(diff))}`,
+        );
       setCart([]);
       loadStatus();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al cerrar caja");
+      notify.error(apiError(err, "Error al cerrar caja"));
     }
   };
 
@@ -132,7 +138,7 @@ export default function AdminCanteen() {
       setCart([]);
       loadStatus();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al registrar venta");
+      notify.error(apiError(err, "Error al registrar venta"));
     }
   };
 
@@ -148,7 +154,7 @@ export default function AdminCanteen() {
       setShowProductModal(false);
       loadStatus();
     } catch (err) {
-      alert("Error al agregar producto");
+      notify.error(apiError(err, "Error al agregar producto"));
     }
   };
 
@@ -164,7 +170,7 @@ export default function AdminCanteen() {
       setShowExpenseModal(false);
       loadStatus();
     } catch (err) {
-      alert("Error al registrar egreso");
+      notify.error(apiError(err, "Error al registrar egreso"));
     }
   };
 

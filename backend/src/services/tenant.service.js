@@ -3,18 +3,19 @@ const jwt = require("jsonwebtoken");
 const pool = require("../config/db.js");
 const tenantRepository = require("../repositories/tenant.repository.js");
 
+const DUMMY_HASH = bcrypt.hashSync("dummy-password-for-timing", 10);
+
 class TenantService {
   async login(email, password) {
     const user = await tenantRepository.findUserByEmail(email);
 
-    if (!user || !user.is_active) {
-      const err = new Error("Credenciales inválidas o usuario inactivo");
-      err.statusCode = 401;
-      throw err;
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password_hash);
-    if (!isMatch) {
+    // Se compara siempre contra un hash (real o de relleno) para que el tiempo
+    // de respuesta no revele si el email existe.
+    const isMatch = await bcrypt.compare(
+      password,
+      user?.password_hash || DUMMY_HASH,
+    );
+    if (!user || !user.is_active || !isMatch) {
       const err = new Error("Credenciales inválidas o usuario inactivo");
       err.statusCode = 401;
       throw err;
@@ -42,10 +43,9 @@ class TenantService {
         userId: user.id,
         tenantId: user.tenant_id,
         roleCode: user.role_code,
-        permissions,
       },
       process.env.JWT_SECRET,
-      { expiresIn: "12h" },
+      { expiresIn: process.env.JWT_EXPIRES_IN || "12h", algorithm: "HS256" },
     );
 
     await pool.query("UPDATE users SET last_login_at = NOW() WHERE id = ?", [

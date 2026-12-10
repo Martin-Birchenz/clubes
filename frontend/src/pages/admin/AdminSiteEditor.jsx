@@ -1,40 +1,72 @@
 import { useEffect, useState } from "react";
-import { Save, Upload, Plus, Trash2 } from "lucide-react";
+import { Save, Upload, Plus, Trash2, Loader2 } from "lucide-react";
 import api from "../../config/api";
+import { notify } from "../../lib/notify";
+import { apiError } from "../../lib/format";
+
+const EMPTY_FORM = {
+  logoUrl: "",
+  primaryColor: "#111827",
+  secondaryColor: "#DC2626",
+  heroBannerUrl: "",
+  heroSubtitle: "",
+  foundedYear: "",
+  historyTitle: "",
+  historyText: "",
+  historyImageUrl: "",
+  address: "",
+  bankAlias: "",
+  bankCbu: "",
+  bankHolderName: "",
+  whatsappSecretary: "",
+  instagramUrl: "",
+  facebookUrl: "",
+};
 
 export default function AdminSiteEditor() {
-  const [form, setForm] = useState({
-    heroBannerUrl: "",
-    heroSubtitle: "",
-    foundedYear: "",
-    historyTitle: "",
-    historyText: "",
-    historyImageUrl: "",
-    address: "",
-    bankAlias: "",
-    whatsappSecretary: "",
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [loadingSite, setLoadingSite] = useState(true);
   const [faqs, setFaqs] = useState([]);
   const [newFaq, setNewFaq] = useState({ question: "", answer: "" });
   const [uploadingField, setUploadingField] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  const loadFaqs = async () => {
-    try {
-      const { data } = await api.get("/admin/faqs");
-      setFaqs(data.data || []);
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  const loadFaqs = () =>
+    api
+      .get("/admin/faqs")
+      .then(({ data }) => setFaqs(data.data || []))
+      .catch((err) => notify.error(apiError(err, "No se pudieron cargar las FAQs")));
 
   useEffect(() => {
+    // Precarga el contenido actual: antes el formulario arrancaba vacío y al
+    // guardar se borraba lo que ya estaba publicado.
+    api
+      .get("/admin/site")
+      .then(({ data }) => {
+        const content = data.data?.content || {};
+        const next = { ...EMPTY_FORM };
+        for (const key of Object.keys(EMPTY_FORM)) {
+          if (content[key] !== null && content[key] !== undefined) {
+            next[key] = String(content[key]);
+          }
+        }
+        setForm(next);
+      })
+      .catch((err) => notify.error(apiError(err, "No se pudo cargar el sitio")))
+      .finally(() => setLoadingSite(false));
     loadFaqs();
   }, []);
 
+  const set = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
+
   const handleImageUpload = async (e, fieldName) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      notify.error("La imagen supera los 5 MB");
+      return;
+    }
 
     const formData = new FormData();
     formData.append("image", file);
@@ -46,9 +78,10 @@ export default function AdminSiteEditor() {
       });
       if (data.url) {
         setForm((prev) => ({ ...prev, [fieldName]: data.url }));
+        notify.info("Imagen subida. Guardá los cambios para publicarla.");
       }
     } catch (err) {
-      alert("Error al subir imagen a Cloudinary");
+      notify.error(apiError(err, "Error al subir la imagen"));
     } finally {
       setUploadingField(null);
     }
@@ -58,13 +91,10 @@ export default function AdminSiteEditor() {
     e.preventDefault();
     setSaving(true);
     try {
-      await api.put("/admin/site-content", {
-        ...form,
-        foundedYear: form.foundedYear ? Number(form.foundedYear) : null,
-      });
-      alert("Portal institucional actualizado");
+      await api.put("/admin/site-content", form);
+      notify.success("Portal institucional actualizado");
     } catch (err) {
-      alert("Error al guardar cambios");
+      notify.error(apiError(err, "Error al guardar cambios"));
     } finally {
       setSaving(false);
     }
@@ -78,18 +108,55 @@ export default function AdminSiteEditor() {
       setNewFaq({ question: "", answer: "" });
       loadFaqs();
     } catch (err) {
-      alert("Error al agregar pregunta frecuente");
+      notify.error(apiError(err, "Error al agregar pregunta frecuente"));
     }
   };
 
   const handleDeleteFaq = async (id) => {
+    if (!window.confirm("¿Eliminar esta pregunta del sitio?")) return;
     try {
       await api.delete(`/admin/faqs/${id}`);
       loadFaqs();
     } catch (err) {
-      alert("Error al eliminar FAQ");
+      notify.error(apiError(err, "Error al eliminar FAQ"));
     }
   };
+
+  const imageField = (field, title, hint, alt) => (
+    <div className="border rounded-xl p-3.5 bg-slate-50 flex items-center justify-between gap-4">
+      <div>
+        <p className="font-semibold">{title}</p>
+        <p className="text-xs text-slate-500">{hint}</p>
+      </div>
+      <div className="flex items-center gap-3">
+        {form[field] && (
+          <img
+            src={form[field]}
+            alt={alt}
+            className="h-12 w-20 object-contain rounded border bg-white"
+          />
+        )}
+        <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border rounded-lg text-xs font-semibold cursor-pointer hover:bg-slate-100">
+          <Upload className="h-3.5 w-3.5" />
+          {uploadingField === field ? "Subiendo..." : "Subir"}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={(e) => handleImageUpload(e, field)}
+            className="hidden"
+          />
+        </label>
+      </div>
+    </div>
+  );
+
+  if (loadingSite) {
+    return (
+      <p className="flex items-center gap-2 text-sm text-slate-500 py-8">
+        <Loader2 className="h-4 w-4 animate-spin" /> Cargando contenido del sitio...
+      </p>
+    );
+  }
 
   return (
     <div className="max-w-3xl space-y-8">
@@ -108,6 +175,31 @@ export default function AdminSiteEditor() {
         onSubmit={handleSubmit}
         className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4 text-sm"
       >
+        <div className="space-y-3">
+          <h3 className="font-bold text-xs uppercase text-slate-500">
+            Identidad visual
+          </h3>
+          {imageField("logoUrl", "Escudo / Logo", "PNG con fondo transparente, ideal cuadrado", "Escudo del club")}
+          <div className="grid grid-cols-2 gap-4">
+            <label className="block">
+              <span className="block font-medium mb-1">Color principal</span>
+              <span className="flex items-center gap-2">
+                <input type="color" value={form.primaryColor} onChange={set("primaryColor")} className="h-9 w-12 rounded border cursor-pointer" />
+                <code className="text-xs text-slate-600">{form.primaryColor}</code>
+              </span>
+            </label>
+            <label className="block">
+              <span className="block font-medium mb-1">Color secundario</span>
+              <span className="flex items-center gap-2">
+                <input type="color" value={form.secondaryColor} onChange={set("secondaryColor")} className="h-9 w-12 rounded border cursor-pointer" />
+                <code className="text-xs text-slate-600">{form.secondaryColor}</code>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div className="pt-2 border-t" />
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block font-medium mb-1">Año de Fundación</label>
@@ -146,36 +238,7 @@ export default function AdminSiteEditor() {
           />
         </div>
 
-        {/* Upload Portada Cloudinary */}
-        <div className="border rounded-xl p-3.5 bg-slate-50 flex items-center justify-between gap-4">
-          <div>
-            <p className="font-semibold">Imagen de Portada (Hero Banner)</p>
-            <p className="text-xs text-slate-500">
-              Se almacena automáticamente en Cloudinary
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            {form.heroBannerUrl && (
-              <img
-                src={form.heroBannerUrl}
-                alt="Hero"
-                className="h-12 w-20 object-cover rounded border bg-white"
-              />
-            )}
-            <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border rounded-lg text-xs font-semibold cursor-pointer hover:bg-slate-100">
-              <Upload className="h-3.5 w-3.5" />
-              {uploadingField === "heroBannerUrl"
-                ? "Subiendo..."
-                : "Subir Foto"}
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleImageUpload(e, "heroBannerUrl")}
-                className="hidden"
-              />
-            </label>
-          </div>
-        </div>
+        {imageField("heroBannerUrl", "Imagen de portada", "Foto horizontal, se recorta a 1400 px", "Portada")}
 
         <div className="pt-2 border-t space-y-3">
           <h3 className="font-bold text-xs uppercase text-slate-500">
@@ -195,38 +258,7 @@ export default function AdminSiteEditor() {
             className="w-full border rounded-lg px-3 py-2"
           />
 
-          {/* Upload Foto Histórica Cloudinary */}
-          <div className="border rounded-xl p-3.5 bg-slate-50 flex items-center justify-between gap-4">
-            <div>
-              <p className="font-semibold">
-                Foto Histórica (Efecto B&N a Color)
-              </p>
-              <p className="text-xs text-slate-500">
-                Ideal foto antigua del club o estadio
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              {form.historyImageUrl && (
-                <img
-                  src={form.historyImageUrl}
-                  alt="Historia"
-                  className="h-12 w-20 object-cover rounded border bg-white"
-                />
-              )}
-              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border rounded-lg text-xs font-semibold cursor-pointer hover:bg-slate-100">
-                <Upload className="h-3.5 w-3.5" />
-                {uploadingField === "historyImageUrl"
-                  ? "Subiendo..."
-                  : "Subir Foto"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handleImageUpload(e, "historyImageUrl")}
-                  className="hidden"
-                />
-              </label>
-            </div>
-          </div>
+          {imageField("historyImageUrl", "Foto histórica", "Ideal foto antigua del club o estadio", "Foto histórica")}
         </div>
 
         <div className="pt-2 border-t grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -254,6 +286,25 @@ export default function AdminSiteEditor() {
               className="w-full border rounded-lg px-3 py-2"
             />
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="block">
+            <span className="block font-medium mb-1">CBU / CVU</span>
+            <input value={form.bankCbu} onChange={set("bankCbu")} inputMode="numeric" className="w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label className="block">
+            <span className="block font-medium mb-1">Titular de la cuenta</span>
+            <input value={form.bankHolderName} onChange={set("bankHolderName")} className="w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label className="block">
+            <span className="block font-medium mb-1">Instagram</span>
+            <input type="url" placeholder="https://instagram.com/tuclub" value={form.instagramUrl} onChange={set("instagramUrl")} className="w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label className="block">
+            <span className="block font-medium mb-1">Facebook</span>
+            <input type="url" placeholder="https://facebook.com/tuclub" value={form.facebookUrl} onChange={set("facebookUrl")} className="w-full border rounded-lg px-3 py-2" />
+          </label>
         </div>
 
         <div className="flex justify-end pt-3">

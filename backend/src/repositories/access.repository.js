@@ -1,20 +1,28 @@
 const pool = require("../config/db.js");
+const { EFFECTIVE_STATUS_SQL } = require("../utils/memberStatus.js");
+const { todayLocal } = require("../utils/dates.js");
 
 class AccessRepository {
   async verifyAndLogAccess({ tenantId, code, checkpoint }) {
-    const cleanCode = String(code || "").trim();
+    const cleanCode = String(code || "").trim().slice(0, 64);
+    const today = todayLocal();
+    // "30.123.456" tipeado en portería -> "30123456"; un UUID de QR no se toca
+    const dniCandidate = /^[\d.\s-]+$/.test(cleanCode)
+      ? cleanCode.replace(/\D/g, "")
+      : cleanCode;
 
     // Permite escanear por qr_token (UUID) o ingresar manualmente el DNI
     const [rows] = await pool.query(
       `SELECT 
          m.id, m.member_number, m.dni, m.first_name, m.last_name,
-         m.photo_url, m.status, m.paid_until,
+         m.photo_url, m.paid_until,
+         ${EFFECTIVE_STATUS_SQL} AS status,
          mc.name AS category_name, mc.is_exempt
        FROM members m
        JOIN member_categories mc ON m.category_id = mc.id
        WHERE m.tenant_id = ? AND (m.qr_token = ? OR m.dni = ?)
        LIMIT 1`,
-      [tenantId, cleanCode, cleanCode],
+      [today, tenantId, cleanCode, dniCandidate],
     );
 
     if (rows.length === 0) {
@@ -26,22 +34,20 @@ class AccessRepository {
     }
 
     const member = rows[0];
-    const today = new Date().toISOString().split("T")[0];
-    const paidUntilStr = member.paid_until
-      ? new Date(member.paid_until).toISOString().split("T")[0]
-      : null;
+    const paidUntilStr = member.paid_until || null; // YYYY-MM-DD (dateStrings)
 
-    const isValidDate = !paidUntilStr || paidUntilStr >= today;
-    const granted =
-      Boolean(member.is_exempt) || (member.status === "active" && isValidDate);
+    // El estado efectivo ya contempla exención, vencimiento y suspensión
+    const granted = member.status === "active";
 
-    let reason = "Acceso habilitado — Cuota al día";
-    if (!granted) {
-      reason =
-        member.status === "suspended"
-          ? "Socio suspendido por administración"
-          : "Cuota vencida o con deuda pendiente";
-    }
+    const reasons = {
+      active: member.is_exempt
+        ? "Acceso habilitado — Categoría exenta"
+        : "Acceso habilitado — Cuota al día",
+      debtor: "Cuota vencida o con deuda pendiente",
+      suspended: "Socio suspendido por administración",
+      inactive: "Socio dado de baja",
+    };
+    const reason = reasons[member.status] || "Acceso denegado";
 
     // Registrar auditoría de ingreso
     await pool.query(
@@ -61,6 +67,7 @@ class AccessRepository {
         photoUrl: member.photo_url,
         categoryName: member.category_name,
         paidUntil: paidUntilStr,
+        status: member.status,
       },
     };
   }
@@ -74,7 +81,7 @@ class AccessRepository {
        JOIN members m ON al.member_id = m.id
        WHERE al.tenant_id = ?
        ORDER BY al.scanned_at DESC
-       LIMIT 20`,
+       LIMIT 30`,
       [tenantId],
     );
     return rows;

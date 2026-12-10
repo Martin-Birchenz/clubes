@@ -9,6 +9,8 @@ import {
   Globe,
 } from "lucide-react";
 import api from "../../config/api";
+import { notify } from "../../lib/notify";
+import { apiError } from "../../lib/format";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -18,7 +20,7 @@ export default function AdminDashboard() {
     api
       .get("/admin/dashboard/summary")
       .then((res) => setStats(res.data.data))
-      .catch((err) => console.error(err))
+      .catch((err) => notify.error(apiError(err, "No se pudo cargar el resumen")))
       .finally(() => setLoading(false));
   }, []);
 
@@ -50,9 +52,16 @@ export default function AdminDashboard() {
             {stats?.members?.active_count || 0}
           </p>
           <p className="text-xs text-slate-500 mt-1">
-            De {stats?.members?.total || 0} totales (
-            {stats?.members?.debtor_count || 0} con deuda)
+            De {stats?.members?.total || 0} vigentes ·{" "}
+            <Link to="/admin/socios" className="text-red-700 font-semibold hover:underline">
+              {stats?.members?.debtor_count || 0} con deuda
+            </Link>
           </p>
+          {Number(stats?.members?.expiring_soon_count) > 0 && (
+            <p className="text-xs text-amber-700 mt-1">
+              {stats.members.expiring_soon_count} vencen en los próximos 7 días
+            </p>
+          )}
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
@@ -64,7 +73,7 @@ export default function AdminDashboard() {
             ${Number(stats?.monthlyFeesCollected || 0).toLocaleString("es-AR")}
           </p>
           <p className="text-xs text-slate-500 mt-1">
-            Recaudación societaria del mes actual
+            {stats?.monthlyPaymentsCount || 0} cobros en el mes actual
           </p>
         </div>
 
