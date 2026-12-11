@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Loader2, ArrowLeft } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { SportPattern } from "../../components/ClubHeader";
 
 export default function Login() {
   const { login } = useAuth();
@@ -32,91 +33,70 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#070B14] px-4 relative overflow-hidden">
-      {/* Glow ambiental */}
-      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[520px] h-[520px] bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="w-full max-w-md relative z-10">
-        <div className="mb-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-emerald-400 transition"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Volver a SportCore
-          </Link>
+    <div className="club-panel min-h-screen flex flex-col md:flex-row">
+      <section
+        className="relative overflow-hidden md:w-1/2 min-h-56 md:min-h-screen text-white flex flex-col justify-between p-8 sm:p-12"
+        style={{ background: "#1e6b3a" }}
+      >
+        <SportPattern type="futbol" />
+        <div className="relative flex items-center gap-3">
+          <img src="/logo-sport.png" alt="" className="h-10 w-10 object-contain bg-white/90 p-1.5" />
+          <span className="font-slab text-2xl">SportCore</span>
         </div>
+        <div className="relative max-w-md mt-10 md:mt-0">
+          <h1 className="text-4xl sm:text-5xl leading-none">El sistema del club de barrio</h1>
+          <p className="mt-4 text-lg opacity-95">Socios, cuotas, turnos, cantina y portería en un solo lugar.</p>
+        </div>
+        <p className="relative mt-8 md:mt-0 text-sm opacity-80">MB Software</p>
+      </section>
 
-        <div className="bg-[#0F172A] border border-white/10 rounded-3xl shadow-2xl p-8 text-white">
-          <div className="flex flex-col items-center text-center mb-7">
-            <div className="h-14 w-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center mb-3 p-2">
-              <img
-                src="/logo-sport.png"
-                alt="SportCore"
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-400">
-              MB Software
-            </span>
-            <h1 className="text-2xl font-extrabold tracking-tight mt-0.5">
-              SportCore
-            </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              Acceso al panel de administración de clubes
-            </p>
-          </div>
+      <section className="flex-1 flex items-center justify-center p-6 sm:p-12">
+        <div className="w-full max-w-sm">
+          <Link to="/promo" className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Volver al inicio
+          </Link>
+          <h2 className="mt-8 text-3xl">Ingresar al panel</h2>
+          <p className="mt-1 text-ink-soft">Comisión directiva, secretaría, tesorería y cantina.</p>
 
-          {error && (
-            <div className="mb-4 rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-xs font-medium text-red-300">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Correo electrónico
-              </label>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            {error && (
+              <p role="alert" className="border-2 border-red-300 bg-red-50 text-red-900 p-3 text-sm">
+                {error}
+              </p>
+            )}
+            <label className="block">
+              <span className="block font-semibold mb-1">Email</span>
               <input
                 type="email"
                 required
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@club.com.ar"
-                className="w-full rounded-xl bg-[#070B14] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400 transition"
+                className="w-full border border-paper-dash bg-paper-card px-3.5 py-3"
               />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Contraseña
-              </label>
+            </label>
+            <label className="block">
+              <span className="block font-semibold mb-1">Contraseña</span>
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-xl bg-[#070B14] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400 transition"
+                className="w-full border border-paper-dash bg-paper-card px-3.5 py-3"
               />
-            </div>
-
+            </label>
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-3 text-sm font-extrabold disabled:opacity-60 transition cursor-pointer shadow-lg shadow-emerald-500/20 mt-2"
+              className="w-full min-h-12 inline-flex items-center justify-center gap-2 bg-ink text-paper font-bold disabled:opacity-60 cursor-pointer"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {loading ? "Ingresando..." : "Ingresar al Panel"}
+              {loading ? "Ingresando…" : "Ingresar"}
             </button>
           </form>
         </div>
-
-        <p className="text-center text-[11px] text-slate-500 mt-5">
-          Desarrollado por{" "}
-          <span className="text-slate-300 font-semibold">MB Software</span>
-        </p>
-      </div>
+      </section>
     </div>
   );
 }

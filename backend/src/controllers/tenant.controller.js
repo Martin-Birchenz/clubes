@@ -64,6 +64,37 @@ class TenantController {
       next(error);
     }
   }
+
+  /**
+   * Baja definitiva de un club (superadmin). Protecciones: el club no puede
+   * estar activo y hay que escribir su identificador (slug) para confirmar.
+   */
+  async remove(req, res, next) {
+    try {
+      const tenantId = Number(req.params.id);
+      const tenant = await tenantRepository.findTenantById(tenantId);
+      if (!tenant) {
+        return res.status(404).json({ success: false, message: "Club no encontrado" });
+      }
+      if (tenant.subscription_status === "active") {
+        return res.status(409).json({
+          success: false,
+          message: "El club está activo. Suspendelo primero y después eliminalo.",
+        });
+      }
+      if (String(req.body?.confirmSlug || "").trim() !== tenant.slug) {
+        return res.status(400).json({
+          success: false,
+          message: `Para confirmar escribí exactamente: ${tenant.slug}`,
+        });
+      }
+      const deleted = await tenantRepository.deleteTenantCascade(tenantId);
+      console.warn(`[superadmin] club ${tenant.id} (${tenant.slug}) eliminado por usuario ${req.user.userId}`, deleted);
+      return res.json({ success: true, message: `Club "${tenant.name}" eliminado`, data: { deleted } });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 module.exports = new TenantController();

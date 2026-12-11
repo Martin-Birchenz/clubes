@@ -19,4 +19,15 @@ async function hasColumn(table, column) {
   return exists;
 }
 
-module.exports = { hasColumn };
+async function hasTable(table) {
+  const key = `table:${table}`;
+  if (cache.has(key)) return true;
+  const [rows] = await pool.query(
+    "SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1",
+    [table],
+  );
+  if (rows.length) cache.set(key, true);
+  return rows.length > 0;
+}
+
+module.exports = { hasColumn, hasTable };
