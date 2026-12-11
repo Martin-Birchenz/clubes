@@ -1,5 +1,15 @@
 # Changelog
 
+## Web comercial con el diseño nuevo (11/12/2026)
+
+- Web comercial (/promo) rediseñada con la identidad del sistema: cancha verde, papel y tinta, banderita.
+- Contenido actualizado a lo que el sistema hace hoy: cobro con Mercado Pago (sin comisión), carnet protegido,
+  turnos para todas las disciplinas, web del club con la cancha de su deporte.
+- Se quitaron promesas que el sistema no cumple: el "Chatbot con IA" pasó a "En desarrollo" junto con escuelitas
+  y avisos automáticos; se sacaron "usuarios por rol" (todavía no hay pantalla para crear usuarios del club),
+  "dominio propio" y el sello "Más elegido".
+- Los ejemplos del carnet y la agenda están marcados como ilustrativos.
+
 ## Login, consola de superadmin y baja de clubes (11/12/2026)
 
 - Inicio de sesión y consola de SportCore con el diseño nuevo (marca SportCore, cancha verde).
