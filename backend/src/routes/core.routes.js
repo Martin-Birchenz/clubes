@@ -55,6 +55,14 @@ router.get(
   (req, res, next) => publicMemberController.lookupByDni(req, res, next),
 );
 
+// Carnet protegido con código (migración 005)
+router.post("/public/c/:slug/members/:dni/card", memberLookupLimiter, resolvePublicTenant, (req, res, next) =>
+  publicMemberController.unlockCard(req, res, next),
+);
+router.post("/public/c/:slug/my-card", publicLimiter, resolvePublicTenant, (req, res, next) =>
+  publicMemberController.myCard(req, res, next),
+);
+
 // ── Mercado Pago ───────────────────────────────────────────────────────
 router.get("/mercadopago/oauth/callback", publicLimiter, (req, res) =>
   paymentsController.oauthCallback(req, res),

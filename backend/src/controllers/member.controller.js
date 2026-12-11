@@ -1,5 +1,6 @@
 const memberRepository = require("../repositories/member.repository.js");
 const memberImportService = require("../services/memberImport.service.js");
+const memberCardService = require("../services/memberCard.service.js");
 
 const STATUSES = ["active", "debtor", "suspended", "inactive"];
 
@@ -71,6 +72,20 @@ class MemberController {
         success: true,
         message: "Se generó un carnet QR nuevo. El anterior dejó de funcionar.",
         data: { qrToken },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /** Genera el código de 6 números para ver el carnet en la web (se muestra una sola vez). */
+  async cardCode(req, res, next) {
+    try {
+      const code = await memberCardService.generateCode(req.tenantId, Number(req.params.id));
+      return res.status(201).json({
+        success: true,
+        message: "Código generado. El anterior dejó de funcionar.",
+        data: { code },
       });
     } catch (error) {
       next(error);

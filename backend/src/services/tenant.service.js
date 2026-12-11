@@ -3,6 +3,7 @@ const jwt = require("jsonwebtoken");
 const pool = require("../config/db.js");
 const tenantRepository = require("../repositories/tenant.repository.js");
 const paymentsService = require("./payments.service.js");
+const { hasColumn } = require("../utils/schemaCaps.js");
 
 const DUMMY_HASH = bcrypt.hashSync("dummy-password-for-timing", 10);
 
@@ -115,6 +116,7 @@ class TenantService {
         hasQrAccess: Boolean(config.has_qr_access),
         hasSubcommissions: Boolean(config.has_subcommissions),
         onlinePayments: await paymentsService.isTenantConnected(config.id),
+        cardProtected: await hasColumn("members", "card_code_hash"),
       },
       contact: {
         instagramUrl: config.instagram_url,
@@ -133,10 +135,17 @@ class TenantService {
         historyImageUrl: config.history_image_url,
         address: config.address,
         googleMapsEmbedUrl: config.google_maps_embed_url,
+        headerPattern: await this.headerPattern(config.id),
         disciplines: config.disciplines || [],
         faqs: config.faqs || [],
       },
     };
+  }
+
+  async headerPattern(tenantId) {
+    if (!(await hasColumn("tenant_config", "header_pattern"))) return "liso";
+    const [rows] = await pool.query("SELECT header_pattern FROM tenant_config WHERE tenant_id = ?", [tenantId]);
+    return rows[0]?.header_pattern || "liso";
   }
 
   async createTenantWithSeed(payload) {

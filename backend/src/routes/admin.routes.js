@@ -63,6 +63,9 @@ router.patch("/members/:id", MEMBERS, validate(s.updateMemberSchema), (req, res,
 router.post("/members/:id/regenerate-qr", MEMBERS, (req, res, next) =>
   memberController.regenerateQr(req, res, next),
 );
+router.post("/members/:id/card-code", MEMBERS, (req, res, next) =>
+  memberController.cardCode(req, res, next),
+);
 router.post(
   "/members/:id/payments",
   MEMBERS,

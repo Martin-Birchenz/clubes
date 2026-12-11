@@ -3,7 +3,7 @@ import { HEADER_PATTERNS } from "../lib/clubTheme";
 const line = "rgba(255,255,255,.32)";
 
 /** Dibujo de la cancha/pileta del deporte principal del club (decorativo). */
-function Pattern({ type }) {
+export function SportPattern({ type }) {
   const box = { position: "absolute", border: `2px solid ${line}` };
   switch (type) {
     case "futbol":
@@ -71,7 +71,7 @@ export default function ClubHeader({ pattern = "liso", eyebrow, title, children 
         borderBottom: "6px double var(--paper)",
       }}
     >
-      <Pattern type={pattern} />
+      <SportPattern type={pattern} />
       <div className="relative flex flex-wrap items-end justify-between gap-4">
         <div>
           {eyebrow && (

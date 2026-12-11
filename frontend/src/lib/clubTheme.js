@@ -39,15 +39,13 @@ export const HEADER_PATTERNS = {
 };
 
 export function initials(name = "") {
-  const words = name
-    .replace(/\b(club|atlético|atletico|deportivo|social|de|del|la|el|y)\b/gi, " ")
+  // "Club Atlético Ferro" -> "CAF"; "Club Ferro" -> "CF"
+  const skip = new Set(["de", "del", "la", "el", "los", "las", "y"]);
+  return name
     .trim()
     .split(/\s+/)
-    .filter(Boolean);
-  // "Club Ferro" -> "CF"; "Atlético Nogoyá Juniors" -> "NJ"
-  const base = words.length >= 2 ? words : name.trim().split(/\s+/);
-  return base
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() || "")
+    .filter((w) => w && !skip.has(w.toLowerCase()))
+    .slice(0, 3)
+    .map((w) => w[0].toUpperCase())
     .join("");
 }

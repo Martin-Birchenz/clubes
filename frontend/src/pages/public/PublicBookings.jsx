@@ -128,20 +128,19 @@ export default function PublicBookings() {
     : data.facilities.filter((f) => f.discipline_id === activeDiscId);
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">
-            Disponibilidad de Canchas y Espacios
-          </h1>
-          <p className="text-sm text-gray-600">
-            Consultá horarios libres en tiempo real y reservá directo por
-            WhatsApp
+          <p className="eyebrow">{tenant.name}</p>
+          <h1 className="mt-1 text-4xl">Reservar turno</h1>
+          <p className="text-sm text-ink-soft">
+            Horarios libres en tiempo real.{" "}
+            {flags.onlinePayments ? "Reservá con seña online o por WhatsApp." : "Reservá por WhatsApp."}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-surface border border-gray-200 px-3 py-2 rounded-xl">
-          <Calendar className="h-4 w-4 text-primary" />
+        <div className="flex items-center gap-2 bg-paper-card border border-paper-line px-3 py-2 rounded-sm">
+          <Calendar className="h-4 w-4 text-club" />
           <input
             type="date"
             min={today}
@@ -159,10 +158,10 @@ export default function PublicBookings() {
             <button
               key={d.id}
               onClick={() => setSelectedDiscId(d.id)}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer ${
+              className={`px-4 py-2 rounded-sm text-sm font-bold transition cursor-pointer ${
                 activeDiscId === d.id
-                  ? "bg-primary text-white"
-                  : "bg-surface border border-gray-200 hover:bg-gray-50"
+                  ? "bg-ink text-paper"
+                  : "bg-paper-card border border-paper-line hover:bg-paper"
               }`}
             >
               {d.name}
@@ -172,11 +171,11 @@ export default function PublicBookings() {
       )}
 
       {loading ? (
-        <p className="text-center py-10 text-sm text-gray-500">
+        <p className="text-center py-10 text-sm text-ink-soft">
           Consultando disponibilidad...
         </p>
       ) : facilities.length === 0 ? (
-        <div className="bg-surface p-8 rounded-2xl border border-gray-200 text-center text-sm text-gray-600">
+        <div className="bg-paper-card p-8 rounded-sm border border-paper-line text-center text-sm text-ink-soft">
           No hay canchas habilitadas para reserva online en esta disciplina.
         </div>
       ) : (
@@ -184,12 +183,12 @@ export default function PublicBookings() {
           {facilities.map((fac) => (
             <div
               key={fac.id}
-              className="bg-surface rounded-2xl border border-gray-200 p-5 shadow-xs space-y-4"
+              className="bg-paper-card rounded-sm border border-paper-line p-5  space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div className="flex items-center justify-between border-b border-paper-line pb-3">
                 <div>
-                  <h2 className="font-bold text-lg">{fac.name}</h2>
-                  <p className="text-xs text-gray-500">
+                  <h2 className="font-slab text-2xl">{fac.name}</h2>
+                  <p className="text-xs text-ink-soft">
                     Tarifa general:{" "}
                     <strong>
                       ${Number(fac.price ?? fac.default_price).toLocaleString("es-AR")}
@@ -204,7 +203,7 @@ export default function PublicBookings() {
               </div>
 
               {useRealSlots && fac.slots.length === 0 && (
-                <p className="text-sm text-gray-600">No abre este día.</p>
+                <p className="text-sm text-ink-soft">No abre este día.</p>
               )}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {(useRealSlots
@@ -217,7 +216,7 @@ export default function PublicBookings() {
                     return (
                       <div
                         key={slot}
-                        className="flex items-center justify-between px-3 py-2 rounded-xl bg-red-50 border border-red-100 text-red-700 text-xs font-semibold opacity-75"
+                        className="flex items-center justify-between px-3 py-2 rounded-sm bg-paper border border-paper-line text-ink-soft line-through text-xs"
                       >
                         <span className="flex items-center gap-1">
                           <Clock className="h-3.5 w-3.5" /> {slot}
@@ -238,7 +237,7 @@ export default function PublicBookings() {
                           setBookingError(null);
                           setBooking({ fac, slot: real });
                         }}
-                        className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-600 hover:text-white transition text-xs font-bold cursor-pointer"
+                        className="flex items-center justify-between px-3 py-2 rounded-sm bg-paper-card border border-ink text-ink hover:bg-ink hover:text-paper transition text-xs font-bold cursor-pointer"
                       >
                         <span className="flex items-center gap-1">
                           <CheckCircle2 className="h-3.5 w-3.5" /> {slot}
@@ -253,7 +252,7 @@ export default function PublicBookings() {
                       href={waUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-600 hover:text-white transition text-xs font-bold"
+                      className="flex items-center justify-between px-3 py-2 rounded-sm bg-paper-card border border-ink text-ink hover:bg-ink hover:text-paper transition text-xs font-bold"
                     >
                       <span className="flex items-center gap-1">
                         <CheckCircle2 className="h-3.5 w-3.5" /> {slot}
@@ -263,7 +262,7 @@ export default function PublicBookings() {
                   ) : (
                     <div
                       key={slot}
-                      className="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold text-center"
+                      className="px-3 py-2 rounded-sm bg-paper-card text-ink text-xs font-semibold text-center"
                     >
                       {slot} Libre
                     </div>
@@ -276,10 +275,10 @@ export default function PublicBookings() {
       )}
       {booking && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pb-title">
-          <form onSubmit={submitBooking} className="bg-surface w-full max-w-md rounded-2xl p-6 space-y-4 text-sm">
+          <form onSubmit={submitBooking} className="bg-paper-card w-full max-w-md rounded-sm p-6 space-y-4 text-sm">
             <div>
               <h2 id="pb-title" className="text-xl font-bold">Reservar {booking.fac.name}</h2>
-              <p className="text-gray-600">
+              <p className="text-ink-soft">
                 {new Date(`${date}T12:00:00Z`).toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}
                 {" · "}
                 {displayTime(booking.slot.start)} a {displayTime(booking.slot.end)} h
@@ -299,7 +298,7 @@ export default function PublicBookings() {
                 <input type="number" min="1" max={booking.slot.remaining || booking.fac.capacity} value={bookingForm.partySize} onChange={(e) => setBookingForm({ ...bookingForm, partySize: e.target.value })} className="w-full border rounded-lg px-3 py-2.5" />
               </label>
             )}
-            <p className="rounded-xl bg-gray-50 p-3 text-gray-700">
+            <p className="rounded-sm bg-paper p-3 text-ink">
               Para confirmar se paga una seña de{" "}
               <strong>
                 ${(Number(booking.fac.depositAmount) * (booking.fac.capacity > 1 ? Number(bookingForm.partySize) || 1 : 1)).toLocaleString("es-AR")}
@@ -308,10 +307,10 @@ export default function PublicBookings() {
             </p>
             {bookingError && <p role="alert" className="text-red-700">{bookingError}</p>}
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setBooking(null)} className="px-4 py-2.5 rounded-xl border font-semibold cursor-pointer">
+              <button type="button" onClick={() => setBooking(null)} className="px-4 py-2.5 rounded-sm border font-semibold cursor-pointer">
                 Cancelar
               </button>
-              <button type="submit" disabled={bookingBusy} className="px-5 py-2.5 rounded-xl bg-[#009ee3] text-white font-bold disabled:opacity-60 cursor-pointer">
+              <button type="submit" disabled={bookingBusy} className="px-5 py-2.5 rounded-sm bg-[#009ee3] text-white font-bold disabled:opacity-60 cursor-pointer">
                 {bookingBusy ? "Abriendo Mercado Pago…" : "Pagar seña"}
               </button>
             </div>

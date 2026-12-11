@@ -39,7 +39,7 @@ export default function PaymentResult() {
   if (error) return <p role="alert" className="py-10 text-center text-red-700">{error}</p>;
   if (!data) {
     return (
-      <p className="py-16 flex items-center justify-center gap-2 text-gray-600">
+      <p className="py-16 flex items-center justify-center gap-2 text-ink-soft">
         <Loader2 className="h-5 w-5 animate-spin" /> Confirmando tu pago…
       </p>
     );
@@ -51,35 +51,35 @@ export default function PaymentResult() {
   const color = ok ? "text-emerald-600" : pending ? "text-amber-600" : "text-red-600";
 
   return (
-    <div className="max-w-lg mx-auto py-10">
-      <div className="bg-surface border border-gray-200 rounded-2xl p-6 text-center space-y-3">
+    <div className="max-w-lg mx-auto px-4 py-10">
+      <div className="bg-paper-card border border-paper-line rounded-sm p-6 text-center space-y-3">
         <Icon className={`h-14 w-14 mx-auto ${color}`} aria-hidden="true" />
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-3xl">
           {ok ? "¡Pago acreditado!" : pending ? "Pago en proceso" : data.notes ? "Pago recibido con observaciones" : "El pago no se completó"}
         </h1>
-        <p className="text-gray-700">{data.description}</p>
+        <p className="text-ink">{data.description}</p>
         <p className="text-lg font-bold">{formatMoney(data.amount)}</p>
 
         {ok && data.kind === "member_fee" && data.paidUntil && (
-          <p className="text-gray-700">Tu cuota quedó paga hasta el <strong>{formatDate(data.paidUntil)}</strong>.</p>
+          <p className="text-ink">Tu cuota quedó paga hasta el <strong>{formatDate(data.paidUntil)}</strong>.</p>
         )}
         {ok && data.kind === "reservation_deposit" && data.reservation && (
-          <p className="text-gray-700">
+          <p className="text-ink">
             Tu turno del <strong>{formatDate(data.reservation.reservation_date)}</strong> a las{" "}
             <strong>{displayTime(data.reservation.start_time)}</strong> quedó confirmado.
           </p>
         )}
-        {pending && <p className="text-gray-600">Mercado Pago todavía no lo confirmó. Esta página se actualiza sola.</p>}
-        {data.notes && <p className="text-gray-700">{data.notes}. Comunicate con el club.</p>}
+        {pending && <p className="text-ink-soft">Mercado Pago todavía no lo confirmó. Esta página se actualiza sola.</p>}
+        {data.notes && <p className="text-ink">{data.notes}. Comunicate con el club.</p>}
         {data.status === "rejected" && (
-          <p className="text-gray-600">No se te cobró nada. Podés intentar de nuevo con otro medio de pago.</p>
+          <p className="text-ink-soft">No se te cobró nada. Podés intentar de nuevo con otro medio de pago.</p>
         )}
 
         <div className="pt-2 flex flex-wrap justify-center gap-2">
-          <Link to={`/c/${tenant.slug}/mi-carnet`} className="px-4 py-2.5 rounded-xl border font-semibold">
+          <Link to={`/c/${tenant.slug}/mi-carnet`} className="px-4 py-2.5 rounded-sm border font-semibold">
             Mi carnet
           </Link>
-          <Link to={`/c/${tenant.slug}/turnos`} className="px-4 py-2.5 rounded-xl border font-semibold">
+          <Link to={`/c/${tenant.slug}/turnos`} className="px-4 py-2.5 rounded-sm border font-semibold">
             Turnos
           </Link>
         </div>

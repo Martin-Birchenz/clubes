@@ -9,6 +9,7 @@ en orden, después de un backup (`mysqldump`), primero en una copia de la base.
 | `002_header_pattern.sql` | No destructiva | Fondo deportivo del encabezado por club |
 | `003_turnos.sql` | No destructiva | Horarios por cancha, seña, cupo y turnos fijos |
 | `004_mercadopago.sql` | No destructiva | Cuentas de Mercado Pago por club, cobros online, reservas apartadas |
+| `005_codigo_carnet.sql` | No destructiva | Código de 6 números para ver el carnet QR en la web |
 
 ## Limpieza de datos de prueba (pendiente de tu autorización)
 

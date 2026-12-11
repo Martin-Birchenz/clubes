@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { X, Loader2, RefreshCw } from "lucide-react";
 import api from "../config/api";
+import { useOutletContext } from "react-router-dom";
+import { whatsappUrl } from "../lib/paymentLink";
 import { notify } from "../lib/notify";
 import { apiError, formatDate, formatMoney } from "../lib/format";
 
@@ -38,6 +40,20 @@ export default function MemberFormModal({ member, categories, onClose, onSaved }
   );
   const [saving, setSaving] = useState(false);
   const [detail, setDetail] = useState(null);
+  const [cardCode, setCardCode] = useState(null);
+  const { club } = useOutletContext() || {};
+
+  const generateCardCode = async () => {
+    if (!window.confirm("Se genera un código nuevo para ver el carnet en la web. El anterior deja de funcionar. ¿Continuar?")) return;
+    try {
+      const { data } = await api.post(`/admin/members/${member.id}/card-code`);
+      setCardCode(data.data.code);
+    } catch (err) {
+      notify.error(apiError(err, "No se pudo generar el código"));
+    }
+  };
+  const cardMessage = (code) =>
+    `Hola ${member.first_name}! Tu código para ver el carnet de ${club?.name || "el club"} en la web es ${code}. Entrá a ${window.location.origin}/c/${club?.slug || ""}/mi-carnet con tu DNI y este código. No lo compartas.`;
 
   useEffect(() => {
     if (!isEdit) return undefined;
@@ -159,9 +175,14 @@ export default function MemberFormModal({ member, categories, onClose, onSaved }
 
           <div className="sm:col-span-2 flex flex-wrap justify-between gap-2 pt-3 border-t">
             {isEdit ? (
+              <span className="flex flex-wrap gap-2">
+              <button type="button" onClick={generateCardCode} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer hover:bg-paper">
+                Código para ver el carnet
+              </button>
               <button type="button" onClick={regenerateQr} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer hover:bg-paper">
                 <RefreshCw className="h-3.5 w-3.5" /> Regenerar carnet QR
               </button>
+              </span>
             ) : (
               <span />
             )}
@@ -180,6 +201,22 @@ export default function MemberFormModal({ member, categories, onClose, onSaved }
             </div>
           </div>
         </form>
+
+        {cardCode && (
+          <div className="mt-4 ticket p-4 text-sm space-y-2" role="status">
+            <p>
+              Código para la web: <strong className="font-mono text-2xl tracking-[0.25em] ml-1">{cardCode}</strong>
+            </p>
+            <p className="text-ink-soft">Se muestra una sola vez. Pasáselo al socio: con su DNI y este código ve su QR.</p>
+            {whatsappUrl(member.phone, cardMessage(cardCode)) ? (
+              <a href={whatsappUrl(member.phone, cardMessage(cardCode))} target="_blank" rel="noreferrer" className="inline-block font-semibold underline underline-offset-4">
+                Mandárselo por WhatsApp
+              </a>
+            ) : (
+              <p className="text-ink-soft">El socio no tiene celular cargado.</p>
+            )}
+          </div>
+        )}
 
         {isEdit && (
           <div className="mt-6 text-sm">

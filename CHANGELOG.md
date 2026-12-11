@@ -1,5 +1,19 @@
 # Changelog
 
+## Web del club y carnet con el diseño nuevo + código de carnet (11/12/2026)
+
+- Web pública rediseñada con la identidad del panel: barra con banderita a bastones y escudo, portada con la cancha
+  del deporte principal (o la foto de portada del club), accesos rápidos, historia, disciplinas con dibujo de su
+  cancha cuando no tienen foto, franja "ser socio", preguntas frecuentes plegables y pie con contacto.
+- Se quitó la foto de stock externa que se usaba como portada por defecto.
+- Carnet digital nuevo: tarjeta con los colores del club, QR, sello AL DÍA / CON DEUDA / SUSPENDIDO.
+- **Seguridad del carnet** (requiere `migrations/005`): con el DNI solo se ve el estado de cuota y se puede pagar;
+  el QR se muestra con un código de 6 números que genera secretaría desde la ficha del socio (y lo manda por
+  WhatsApp). El celular queda recordado; generar un código nuevo invalida el anterior y los celulares recordados.
+  Se bloquea 30 minutos tras 8 intentos fallidos. El código se guarda como HMAC, nunca en claro.
+- Turnos públicos y página de resultado de pago con el estilo nuevo.
+- 5 tests nuevos. Total: 35.
+
 ## Mercado Pago en todo el sistema (11/12/2026)
 
 Requiere `migrations/004_mercadopago.sql` (no destructiva) y la configuración de la app de Mercado Pago
