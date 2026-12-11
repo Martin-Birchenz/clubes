@@ -17,5 +17,15 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // Los contextos exportan su hook junto al Provider (patrón habitual)
+      'react-refresh/only-export-components': [
+        'error',
+        { allowExportNames: ['useAuth', 'useTenant'] },
+      ],
+      // Patrón "cargar datos al montar" usado en todo el panel: se deja como
+      // aviso hasta migrar a un data-fetcher (TanStack Query) en el Bloque 2.
+      'react-hooks/set-state-in-effect': 'warn',
+    },
   },
 ])

@@ -3,6 +3,8 @@ const crypto = require("crypto");
 const pool = require("../config/db.js");
 const { memberImportRowSchema } = require("../schemas/memberImport.schema.js");
 
+const MAX_ROWS = 5000;
+
 class MemberImportService {
   /**
    * Mapea columnas con nombres variados de Excel al formato estándar del schema
@@ -49,11 +51,26 @@ class MemberImportService {
   }
 
   async importFromBuffer(tenantId, fileBuffer) {
-    const workbook = XLSX.read(fileBuffer, { type: "buffer" });
-    const firstSheetName = workbook.SheetNames[0];
-    const rawRows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheetName], {
-      defval: "",
-    });
+    let rawRows;
+    try {
+      const workbook = XLSX.read(fileBuffer, { type: "buffer" });
+      const firstSheetName = workbook.SheetNames[0];
+      rawRows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheetName], {
+        defval: "",
+      });
+    } catch {
+      const error = new Error("No se pudo leer el archivo. Subí un .xlsx o .csv válido");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (rawRows.length > MAX_ROWS) {
+      const error = new Error(
+        `La planilla tiene ${rawRows.length} filas; el máximo por importación es ${MAX_ROWS}`,
+      );
+      error.statusCode = 400;
+      throw error;
+    }
 
     if (rawRows.length === 0) {
       const error = new Error("La planilla está vacía");
@@ -112,6 +129,24 @@ class MemberImportService {
         // 2. Upsert por (tenant_id, dni): si ya existe actualiza datos, si no inserta con QR nuevo
         const memberNumber = data.member_number || `SOC-${data.dni}`;
         const qrToken = crypto.randomUUID();
+
+        // El upsert dispara con CUALQUIER clave única: si el número de socio
+        // ya pertenece a otra persona, se pisarían sus datos. Lo rechazamos.
+        const [numOwner] = await pool.query(
+          "SELECT dni FROM members WHERE tenant_id = ? AND member_number = ? LIMIT 1",
+          [tenantId, memberNumber],
+        );
+        if (numOwner.length > 0 && numOwner[0].dni !== data.dni) {
+          report.failed++;
+          report.errors.push({
+            row: rowNumber,
+            dni: data.dni,
+            reasons: [
+              `member_number: el N° de socio ${memberNumber} ya está asignado al DNI ${numOwner[0].dni}`,
+            ],
+          });
+          continue;
+        }
 
         const [upsertRes] = await pool.query(
           `INSERT INTO members 

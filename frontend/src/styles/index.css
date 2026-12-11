@@ -11,7 +11,30 @@
   --font-body: "Inter", sans-serif;
 }
 
+/* ── Identidad "de club" del panel (diseño D · Combinada) ──
+   --club y --club-ink los fija AdminLayout con los colores de cada club. */
+:root {
+  --club: #a3122a;
+  --club-ink: #ffffff;
+  --paper: #f3ecdd;
+  --paper-card: #fffaf0;
+  --paper-line: #d8c9b0;
+  --paper-dash: #b9a88f;
+  --ink: #2b2118;
+  --ink-soft: #6b5a48;
+}
+
 @theme {
+  --color-club: var(--club);
+  --color-club-ink: var(--club-ink);
+  --color-paper: var(--paper);
+  --color-paper-card: var(--paper-card);
+  --color-paper-line: var(--paper-line);
+  --color-paper-dash: var(--paper-dash);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --font-slab: "Alfa Slab One", Georgia, serif;
+  --font-work: "Work Sans", system-ui, sans-serif;
   --color-primary: var(--color-primary);
   --color-secondary: var(--color-secondary);
   --color-accent: var(--color-accent);
@@ -42,4 +65,35 @@ h4 {
 }
 .heritage-grayscale:hover {
   filter: grayscale(0%);
+}
+
+/* Panel del club */
+.club-panel {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-work);
+}
+.club-panel h1,
+.club-panel h2 {
+  font-family: var(--font-slab);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.flag-stripes {
+  background: repeating-linear-gradient(90deg, var(--club) 0 22px, var(--paper) 22px 44px);
+}
+.ticket {
+  background: var(--paper-card);
+  border: 2px dashed var(--paper-dash);
+}
+.paper-card {
+  background: var(--paper-card);
+  border: 1px solid var(--paper-line);
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ink-soft);
 }

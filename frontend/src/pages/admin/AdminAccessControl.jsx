@@ -7,6 +7,8 @@ import {
   History,
 } from "lucide-react";
 import api from "../../config/api";
+import { notify } from "../../lib/notify";
+import { apiError, formatDate } from "../../lib/format";
 
 export default function AdminAccessControl() {
   const [checkpoint, setCheckpoint] = useState("Pileta / Natatorio");
@@ -45,7 +47,7 @@ export default function AdminAccessControl() {
       setCode("");
       loadLogs();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al validar acceso");
+      notify.error(apiError(err, "Error al validar acceso"));
     } finally {
       setScanning(false);
       inputRef.current?.focus();
@@ -66,7 +68,7 @@ export default function AdminAccessControl() {
         <select
           value={checkpoint}
           onChange={(e) => setCheckpoint(e.target.value)}
-          className="border border-slate-300 bg-white rounded-xl px-3.5 py-2 text-sm font-medium"
+          className="border border-paper-dash bg-paper-card rounded-md px-3.5 py-2 text-sm font-medium"
         >
           <option value="Pileta / Natatorio">Puesto: Pileta / Natatorio</option>
           <option value="Portería Principal">Puesto: Portería Principal</option>
@@ -75,7 +77,7 @@ export default function AdminAccessControl() {
       </div>
 
       {/* Lector / Buscador Rápido */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+      <div className="bg-paper-card p-6 rounded-md border border-paper-line shadow-xs space-y-4">
         <form
           onSubmit={handleScanSubmit}
           className="flex flex-col sm:flex-row gap-3"
@@ -88,13 +90,13 @@ export default function AdminAccessControl() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Escaneá el QR del socio o escribí su DNI y presioná Enter..."
-              className="w-full border border-slate-300 rounded-xl pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="w-full border border-paper-dash rounded-md pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
           </div>
           <button
             type="submit"
             disabled={scanning}
-            className="bg-slate-900 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+            className="bg-ink text-paper px-6 py-2.5 rounded-md text-sm font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
           >
             {scanning ? "Validando..." : "Validar Ingreso"}
           </button>
@@ -103,7 +105,7 @@ export default function AdminAccessControl() {
         {/* Resultado Visual de Alto Contraste */}
         {lastResult && (
           <div
-            className={`rounded-2xl p-6 border-2 flex flex-col sm:flex-row items-center justify-between gap-4 transition ${
+            className={`rounded-md p-6 border-2 flex flex-col sm:flex-row items-center justify-between gap-4 transition ${
               !lastResult.found
                 ? "bg-amber-50 border-amber-400 text-amber-950"
                 : lastResult.granted
@@ -134,9 +136,7 @@ export default function AdminAccessControl() {
                     <p className="text-xs opacity-80">
                       Categoría: {lastResult.member.categoryName}
                       {lastResult.member.paidUntil &&
-                        ` • Vigencia hasta: ${new Date(
-                          lastResult.member.paidUntil,
-                        ).toLocaleDateString("es-AR")}`}
+                        ` • Vigencia hasta: ${formatDate(lastResult.member.paidUntil)}`}
                     </p>
                   </div>
                 )}
@@ -149,7 +149,7 @@ export default function AdminAccessControl() {
                 setLastResult(null);
                 inputRef.current?.focus();
               }}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/80 border border-black/10 hover:bg-white cursor-pointer"
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-paper-card/80 border border-black/10 hover:bg-paper-card cursor-pointer"
             >
               Limpiar
             </button>
@@ -158,14 +158,14 @@ export default function AdminAccessControl() {
       </div>
 
       {/* Historial de Últimos Ingresos */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-        <div className="px-5 py-3.5 border-b border-slate-200 flex items-center gap-2 font-bold text-sm">
+      <div className="bg-paper-card rounded-md border border-paper-line overflow-hidden shadow-xs">
+        <div className="px-5 py-3.5 border-b border-paper-line flex items-center gap-2 font-bold text-sm">
           <History className="h-4 w-4 text-slate-500" /> Últimos 20 Accesos
           Registrados
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-600">
+            <thead className="bg-paper text-xs uppercase text-slate-600">
               <tr>
                 <th className="px-4 py-2.5">Hora</th>
                 <th className="px-4 py-2.5">Socio</th>
@@ -173,7 +173,7 @@ export default function AdminAccessControl() {
                 <th className="px-4 py-2.5 text-right">Resultado</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-paper-line">
               {logs.length === 0 ? (
                 <tr>
                   <td

@@ -35,9 +35,11 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const isLogin = error.config?.url?.includes("/auth/login");
+    if (error.response?.status === 401 && !isLogin) {
       localStorage.removeItem("cd_token");
       localStorage.removeItem("cd_user");
+      window.dispatchEvent(new Event("cd:session-expired"));
     }
     return Promise.reject(error);
   },

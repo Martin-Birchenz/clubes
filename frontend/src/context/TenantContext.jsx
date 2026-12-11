@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../config/api";
+import { applyClubTheme } from "../lib/clubTheme";
 
 const TenantContext = createContext(null);
 
@@ -23,6 +24,12 @@ export function TenantProvider({ children }) {
 
         const payload = data.data;
         setTenantData(payload);
+
+        // Colores del club para el diseño "de club" (--club / --club-ink)
+        applyClubTheme({
+          primary: payload.theme.colors?.["--color-primary"],
+          secondary: payload.theme.colors?.["--color-secondary"],
+        });
 
         // Inyección en tiempo real del Modo Camaleón en :root
         const root = document.documentElement;

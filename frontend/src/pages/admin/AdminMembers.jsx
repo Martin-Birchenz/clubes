@@ -5,8 +5,15 @@ import {
   DollarSign,
   CheckCircle2,
   AlertTriangle,
+  UserPlus,
+  Pencil,
 } from "lucide-react";
 import api from "../../config/api";
+import MemberFormModal from "../../components/MemberFormModal";
+import { useOutletContext } from "react-router-dom";
+import { sendPaymentLink } from "../../lib/paymentLink";
+import { notify } from "../../lib/notify";
+import { apiError, formatDate, formatMoney, MEMBER_STATUS } from "../../lib/format";
 
 export default function AdminMembers() {
   const [members, setMembers] = useState([]);
@@ -18,6 +25,18 @@ export default function AdminMembers() {
   const [payingMember, setPayingMember] = useState(null);
   const [months, setMonths] = useState(1);
   const [method, setMethod] = useState("efectivo");
+  const [amount, setAmount] = useState("");
+  const [paying, setPaying] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [editing, setEditing] = useState(null); // null | "new" | socio
+  const { club } = useOutletContext() || {};
+  const [mpConnected, setMpConnected] = useState(false);
+  useEffect(() => {
+    api
+      .get("/admin/mercadopago")
+      .then(({ data }) => setMpConnected(Boolean(data.data?.connected)))
+      .catch(() => {});
+  }, []);
 
   const fileInputRef = useRef(null);
 
@@ -29,7 +48,7 @@ export default function AdminMembers() {
       });
       setMembers(data.data || []);
     } catch (err) {
-      console.error(err);
+      notify.error(apiError(err, "No se pudo cargar el padrón"));
     } finally {
       setLoading(false);
     }
@@ -37,7 +56,26 @@ export default function AdminMembers() {
 
   useEffect(() => {
     loadMembers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter]);
+
+  useEffect(() => {
+    api
+      .get("/admin/members/categories")
+      .then(({ data }) => setCategories(data.data || []))
+      .catch(() => {});
+  }, []);
+
+  const openPayment = (m) => {
+    setPayingMember(m);
+    setMonths(1);
+    setAmount(String(Number(m.monthly_fee) || ""));
+  };
+
+  const changeMonths = (n) => {
+    setMonths(n);
+    setAmount(String(Number(payingMember.monthly_fee) * n));
+  };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -61,7 +99,7 @@ export default function AdminMembers() {
       setImportReport(data.data);
       loadMembers();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al importar planilla");
+      notify.error(apiError(err, "Error al importar planilla"));
     } finally {
       setImporting(false);
       e.target.value = "";
@@ -72,19 +110,23 @@ export default function AdminMembers() {
     e.preventDefault();
     if (!payingMember) return;
 
-    const totalAmount = Number(payingMember.monthly_fee) * Number(months);
-
+    setPaying(true);
     try {
-      await api.post(`/admin/members/${payingMember.id}/payments`, {
-        amount: totalAmount,
+      const { data } = await api.post(`/admin/members/${payingMember.id}/payments`, {
+        amount: Number(amount),
         monthsCovered: Number(months),
         paymentMethod: method,
       });
+      notify.success(
+        `Cobro registrado. Cuota paga hasta el ${formatDate(data.data?.newPaidUntil)}`,
+      );
       setPayingMember(null);
       setMonths(1);
       loadMembers();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al registrar el cobro");
+      notify.error(apiError(err, "Error al registrar el cobro"));
+    } finally {
+      setPaying(false);
     }
   };
 
@@ -98,7 +140,15 @@ export default function AdminMembers() {
           </p>
         </div>
 
-        <div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={categories.length === 0}
+            onClick={() => setEditing("new")}
+            className="inline-flex items-center gap-2 bg-club text-club-ink px-4 py-2.5 rounded-md text-sm font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
+          >
+            <UserPlus className="h-4 w-4" /> Nuevo socio
+          </button>
           <input
             ref={fileInputRef}
             type="file"
@@ -110,7 +160,7 @@ export default function AdminMembers() {
             type="button"
             disabled={importing}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 bg-ink text-paper px-4 py-2.5 rounded-md text-sm font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
           >
             <Upload className="h-4 w-4" />
             {importing ? "Procesando Excel..." : "Importar Padrón (.xlsx)"}
@@ -120,7 +170,7 @@ export default function AdminMembers() {
 
       {/* Reporte de Importación Zod */}
       {importReport && (
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-2 text-sm">
+        <div className="bg-paper-card border border-paper-line rounded-md p-4 shadow-xs space-y-2 text-sm">
           <div className="flex items-center justify-between">
             <span className="font-bold flex items-center gap-2 text-emerald-700">
               <CheckCircle2 className="h-4 w-4" />
@@ -154,18 +204,19 @@ export default function AdminMembers() {
       )}
 
       {/* Filtros y Buscador */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-3">
+      <div className="bg-paper-card p-4 rounded-md border border-paper-line flex flex-col sm:flex-row gap-3">
         <form onSubmit={handleSearchSubmit} className="flex-1 flex gap-2">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label="Buscar socio"
             placeholder="Buscar por DNI, apellido, nombre o N° socio..."
-            className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm"
+            className="flex-1 border border-paper-dash rounded-lg px-3 py-2 text-sm"
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-ink text-paper px-4 py-2 rounded-lg text-sm font-medium cursor-pointer"
           >
             <Search className="h-4 w-4" /> Buscar
           </button>
@@ -174,20 +225,22 @@ export default function AdminMembers() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="border border-slate-300 rounded-lg px-3 py-2 text-sm"
+          aria-label="Filtrar por estado"
+          className="border border-paper-dash rounded-lg px-3 py-2 text-sm"
         >
           <option value="">Todos los estados</option>
           <option value="active">Al día</option>
           <option value="debtor">Con deuda</option>
-          <option value="inactive">Inactivos</option>
+          <option value="suspended">Suspendidos</option>
+          <option value="inactive">Dados de baja</option>
         </select>
       </div>
 
       {/* Tabla de Socios */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+      <div className="bg-paper-card rounded-md border border-paper-line overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
+            <thead className="bg-paper text-slate-600 text-xs uppercase">
               <tr>
                 <th className="px-4 py-3">N° / DNI</th>
                 <th className="px-4 py-3">Socio</th>
@@ -197,7 +250,7 @@ export default function AdminMembers() {
                 <th className="px-4 py-3 text-right">Cobranza</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-paper-line">
               {loading ? (
                 <tr>
                   <td
@@ -213,13 +266,14 @@ export default function AdminMembers() {
                     colSpan="6"
                     className="px-4 py-8 text-center text-slate-500"
                   >
-                    No hay socios cargados todavía. Usá el botón "Importar
-                    Padrón (.xlsx)".
+                    {search || statusFilter
+                      ? "Ningún socio coincide con la búsqueda."
+                      : 'No hay socios cargados todavía. Usá "Nuevo socio" o "Importar Padrón (.xlsx)".'}
                   </td>
                 </tr>
               ) : (
                 members.map((m) => (
-                  <tr key={m.id} className="hover:bg-slate-50">
+                  <tr key={m.id} className="hover:bg-paper">
                     <td className="px-4 py-3">
                       <div className="font-mono text-xs text-slate-500">
                         #{m.member_number}
@@ -232,30 +286,35 @@ export default function AdminMembers() {
                     <td className="px-4 py-3">
                       <div>{m.category_name}</div>
                       <div className="text-xs text-slate-500">
-                        ${Number(m.monthly_fee).toLocaleString("es-AR")}/mes
+                        {m.is_exempt ? "Exenta" : `${formatMoney(m.monthly_fee)}/mes`}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      {m.paid_until
-                        ? new Date(m.paid_until).toLocaleDateString("es-AR")
-                        : "-"}
+                      {formatDate(m.paid_until)}
                     </td>
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                          m.status === "active"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-red-100 text-red-800"
+                          (MEMBER_STATUS[m.status] || MEMBER_STATUS.debtor).className
                         }`}
                       >
-                        {m.status === "active" ? "Al día" : "Deudor"}
+                        {(MEMBER_STATUS[m.status] || MEMBER_STATUS.debtor).label}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      {!m.is_exempt && (
+                    <td className="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(m)}
+                        aria-label={`Editar a ${m.first_name} ${m.last_name}`}
+                        className="inline-flex items-center gap-1 border border-paper-dash px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-paper cursor-pointer"
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> Ficha
+                      </button>
+                      {!m.is_exempt && m.status !== "inactive" && (
                         <button
-                          onClick={() => setPayingMember(m)}
-                          className="inline-flex items-center gap-1 bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-emerald-700 cursor-pointer"
+                          type="button"
+                          onClick={() => openPayment(m)}
+                          className="inline-flex items-center gap-1 bg-club text-club-ink px-3 py-1.5 rounded-lg text-xs font-semibold hover:opacity-90 cursor-pointer"
                         >
                           <DollarSign className="h-3.5 w-3.5" /> Cobrar Cuota
                         </button>
@@ -272,7 +331,7 @@ export default function AdminMembers() {
       {/* Modal Cobro Rápido de Cuota */}
       {payingMember && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+          <div className="bg-paper-card rounded-md max-w-md w-full p-6 shadow-xl space-y-4">
             <h3 className="text-lg font-bold">
               Registrar Cobro — {payingMember.last_name},{" "}
               {payingMember.first_name}
@@ -285,7 +344,7 @@ export default function AdminMembers() {
                 </label>
                 <select
                   value={months}
-                  onChange={(e) => setMonths(Number(e.target.value))}
+                  onChange={(e) => changeMonths(Number(e.target.value))}
                   className="w-full border rounded-lg px-3 py-2"
                 >
                   {[1, 2, 3, 6, 12].map((n) => (
@@ -300,6 +359,22 @@ export default function AdminMembers() {
                 </select>
               </div>
 
+              <label className="block">
+                <span className="block font-medium mb-1">Importe cobrado</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  required
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2"
+                />
+                <span className="text-xs text-slate-500">
+                  Ajustalo si hay descuento, recargo o pago parcial.
+                </span>
+              </label>
+
               <div>
                 <label className="block font-medium mb-1">Medio de Pago</label>
                 <select
@@ -310,8 +385,22 @@ export default function AdminMembers() {
                   <option value="efectivo">Efectivo en Secretaría</option>
                   <option value="transferencia">Transferencia Bancaria</option>
                   <option value="debito">Débito / Posnet</option>
+                  <option value="mercadopago">Mercado Pago</option>
                 </select>
               </div>
+
+              {mpConnected && (
+                <div className="ticket p-3 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[13px]">¿No está en el club? Mandale un link para pagar con Mercado Pago.</span>
+                  <button
+                    type="button"
+                    onClick={() => sendPaymentLink({ member: payingMember, months, clubName: club?.name })}
+                    className="min-h-10 px-3 border border-ink text-[13px] font-semibold cursor-pointer"
+                  >
+                    Mandar link de pago
+                  </button>
+                </div>
+              )}
 
               <div className="flex justify-end gap-2 pt-3 border-t">
                 <button
@@ -323,14 +412,26 @@ export default function AdminMembers() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 cursor-pointer"
+                  disabled={paying}
+                  className="px-4 py-2 rounded-lg bg-club text-club-ink font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
                 >
-                  Confirmar Cobro
+                  {paying ? "Registrando..." : "Confirmar Cobro"}
                 </button>
               </div>
             </form>
           </div>
         </div>
+      )}
+      {editing && (
+        <MemberFormModal
+          member={editing === "new" ? null : editing}
+          categories={categories}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            loadMembers();
+          }}
+        />
       )}
     </div>
   );

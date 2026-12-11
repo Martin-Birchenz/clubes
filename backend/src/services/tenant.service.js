@@ -2,19 +2,22 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const pool = require("../config/db.js");
 const tenantRepository = require("../repositories/tenant.repository.js");
+const paymentsService = require("./payments.service.js");
+const { hasColumn } = require("../utils/schemaCaps.js");
+
+const DUMMY_HASH = bcrypt.hashSync("dummy-password-for-timing", 10);
 
 class TenantService {
   async login(email, password) {
     const user = await tenantRepository.findUserByEmail(email);
 
-    if (!user || !user.is_active) {
-      const err = new Error("Credenciales inválidas o usuario inactivo");
-      err.statusCode = 401;
-      throw err;
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password_hash);
-    if (!isMatch) {
+    // Se compara siempre contra un hash (real o de relleno) para que el tiempo
+    // de respuesta no revele si el email existe.
+    const isMatch = await bcrypt.compare(
+      password,
+      user?.password_hash || DUMMY_HASH,
+    );
+    if (!user || !user.is_active || !isMatch) {
       const err = new Error("Credenciales inválidas o usuario inactivo");
       err.statusCode = 401;
       throw err;
@@ -42,10 +45,9 @@ class TenantService {
         userId: user.id,
         tenantId: user.tenant_id,
         roleCode: user.role_code,
-        permissions,
       },
       process.env.JWT_SECRET,
-      { expiresIn: "12h" },
+      { expiresIn: process.env.JWT_EXPIRES_IN || "12h", algorithm: "HS256" },
     );
 
     await pool.query("UPDATE users SET last_login_at = NOW() WHERE id = ?", [
@@ -113,6 +115,8 @@ class TenantService {
         hasColonia: Boolean(config.has_colonia),
         hasQrAccess: Boolean(config.has_qr_access),
         hasSubcommissions: Boolean(config.has_subcommissions),
+        onlinePayments: await paymentsService.isTenantConnected(config.id),
+        cardProtected: await hasColumn("members", "card_code_hash"),
       },
       contact: {
         instagramUrl: config.instagram_url,
@@ -131,10 +135,17 @@ class TenantService {
         historyImageUrl: config.history_image_url,
         address: config.address,
         googleMapsEmbedUrl: config.google_maps_embed_url,
+        headerPattern: await this.headerPattern(config.id),
         disciplines: config.disciplines || [],
         faqs: config.faqs || [],
       },
     };
+  }
+
+  async headerPattern(tenantId) {
+    if (!(await hasColumn("tenant_config", "header_pattern"))) return "liso";
+    const [rows] = await pool.query("SELECT header_pattern FROM tenant_config WHERE tenant_id = ?", [tenantId]);
+    return rows[0]?.header_pattern || "liso";
   }
 
   async createTenantWithSeed(payload) {

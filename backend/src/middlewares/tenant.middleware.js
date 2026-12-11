@@ -53,11 +53,20 @@ const requireAdminTenant = async (req, res, next) => {
     // SuperAdmin puede inspeccionar o configurar cualquier club vía header x-tenant-id
     if (req.user.roleCode === "superadmin") {
       const targetTenantId = Number(req.headers["x-tenant-id"]);
-      if (!targetTenantId) {
+      if (!Number.isInteger(targetTenantId) || targetTenantId <= 0) {
         return res.status(400).json({
           success: false,
           message: "SuperAdmin debe enviar el header x-tenant-id",
         });
+      }
+      const [exists] = await pool.query(
+        "SELECT id FROM tenants WHERE id = ? LIMIT 1",
+        [targetTenantId],
+      );
+      if (exists.length === 0) {
+        return res
+          .status(404)
+          .json({ success: false, message: "El club indicado no existe" });
       }
       req.tenantId = targetTenantId;
       return next();

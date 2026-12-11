@@ -3,7 +3,10 @@ const accessRepository = require("../repositories/access.repository.js");
 class AccessController {
   async scan(req, res, next) {
     try {
-      const { code, checkpoint = "Portería Principal" } = req.body;
+      const { code } = req.body || {};
+      const checkpoint =
+        String(req.body?.checkpoint || "Portería Principal").trim().slice(0, 80) ||
+        "Portería Principal";
       if (!code || !String(code).trim()) {
         return res.status(400).json({
           success: false,

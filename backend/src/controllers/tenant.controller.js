@@ -47,11 +47,16 @@ class TenantController {
     try {
       const { id } = req.params;
       const { subscriptionStatus, nextBillingDate } = req.body;
-      await tenantRepository.updateSubscriptionStatus(
-        id,
+      const updated = await tenantRepository.updateSubscriptionStatus(
+        Number(id),
         subscriptionStatus,
-        nextBillingDate,
+        nextBillingDate ?? null,
       );
+      if (!updated) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Club no encontrado" });
+      }
       return res
         .status(200)
         .json({ success: true, message: "Estado de suscripción actualizado" });

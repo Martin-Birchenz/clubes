@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   ShoppingCart,
-  Plus,
   Trash2,
   Lock,
   Unlock,
@@ -9,6 +8,8 @@ import {
   PackagePlus,
 } from "lucide-react";
 import api from "../../config/api";
+import { notify } from "../../lib/notify";
+import { apiError, formatMoney } from "../../lib/format";
 
 export default function AdminCanteen() {
   const [posList, setPosList] = useState([]);
@@ -20,7 +21,6 @@ export default function AdminCanteen() {
   const [paymentMethod, setPaymentMethod] = useState("efectivo");
 
   const [openingAmount, setOpeningAmount] = useState("0");
-  const [declaredCash, setDeclaredCash] = useState("");
   const [showProductModal, setShowProductModal] = useState(false);
   const [showExpenseModal, setShowExpenseModal] = useState(false);
 
@@ -73,7 +73,7 @@ export default function AdminCanteen() {
       });
       loadStatus();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al abrir caja");
+      notify.error(apiError(err, "Error al abrir caja"));
     }
   };
 
@@ -88,13 +88,19 @@ export default function AdminCanteen() {
     if (declared === null) return;
 
     try {
-      await api.post(`/admin/pos/registers/${register.id}/close`, {
-        declaredCash: Number(declared),
+      const { data } = await api.post(`/admin/pos/registers/${register.id}/close`, {
+        declaredCash: String(declared).replace(",", "."),
       });
+      const diff = Number(data.data?.difference || 0);
+      if (Math.abs(diff) < 0.01) notify.success("Caja cerrada sin diferencias");
+      else
+        notify.info(
+          `Caja cerrada con ${diff > 0 ? "sobrante" : "faltante"} de ${formatMoney(Math.abs(diff))}`,
+        );
       setCart([]);
       loadStatus();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al cerrar caja");
+      notify.error(apiError(err, "Error al cerrar caja"));
     }
   };
 
@@ -132,7 +138,7 @@ export default function AdminCanteen() {
       setCart([]);
       loadStatus();
     } catch (err) {
-      alert(err.response?.data?.message || "Error al registrar venta");
+      notify.error(apiError(err, "Error al registrar venta"));
     }
   };
 
@@ -148,7 +154,7 @@ export default function AdminCanteen() {
       setShowProductModal(false);
       loadStatus();
     } catch (err) {
-      alert("Error al agregar producto");
+      notify.error(apiError(err, "Error al agregar producto"));
     }
   };
 
@@ -164,7 +170,7 @@ export default function AdminCanteen() {
       setShowExpenseModal(false);
       loadStatus();
     } catch (err) {
-      alert("Error al registrar egreso");
+      notify.error(apiError(err, "Error al registrar egreso"));
     }
   };
 
@@ -187,7 +193,7 @@ export default function AdminCanteen() {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setShowProductModal(true)}
-            className="inline-flex items-center gap-1.5 bg-white border border-slate-300 px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-paper-card border border-paper-dash px-3.5 py-2 rounded-md text-xs font-semibold hover:bg-paper cursor-pointer"
           >
             <PackagePlus className="h-4 w-4" /> Nuevo Producto
           </button>
@@ -195,13 +201,13 @@ export default function AdminCanteen() {
             <>
               <button
                 onClick={() => setShowExpenseModal(true)}
-                className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-amber-200 cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 px-3.5 py-2 rounded-md text-xs font-semibold hover:bg-amber-200 cursor-pointer"
               >
                 <TrendingDown className="h-4 w-4" /> Registrar Gasto
               </button>
               <button
                 onClick={handleCloseRegister}
-                className="inline-flex items-center gap-1.5 bg-red-600 text-white px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-red-700 cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-red-600 text-white px-3.5 py-2 rounded-md text-xs font-semibold hover:bg-red-700 cursor-pointer"
               >
                 <Lock className="h-4 w-4" /> Cerrar Caja
               </button>
@@ -217,10 +223,10 @@ export default function AdminCanteen() {
             <button
               key={pos.id}
               onClick={() => setSelectedPosId(pos.id)}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${
+              className={`px-4 py-2 rounded-md text-sm font-semibold cursor-pointer ${
                 selectedPosId === pos.id
-                  ? "bg-slate-950 text-white"
-                  : "bg-white border border-slate-200"
+                  ? "bg-ink text-paper"
+                  : "bg-paper-card border border-paper-line"
               }`}
             >
               {pos.name}
@@ -231,8 +237,8 @@ export default function AdminCanteen() {
 
       {/* Si la caja está cerrada -> Pantalla de Apertura */}
       {!register ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 max-w-md mx-auto text-center space-y-4">
-          <div className="h-12 w-12 rounded-full bg-slate-100 mx-auto flex items-center justify-center">
+        <div className="bg-paper-card rounded-md border border-paper-line p-8 max-w-md mx-auto text-center space-y-4">
+          <div className="h-12 w-12 rounded-full bg-paper mx-auto flex items-center justify-center">
             <Unlock className="h-6 w-6 text-slate-700" />
           </div>
           <h3 className="text-lg font-bold">Caja Cerrada</h3>
@@ -248,11 +254,11 @@ export default function AdminCanteen() {
               value={openingAmount}
               onChange={(e) => setOpeningAmount(e.target.value)}
               placeholder="Monto inicial ($)"
-              className="w-full border rounded-xl px-4 py-2.5 text-center font-bold"
+              className="w-full border rounded-md px-4 py-2.5 text-center font-bold"
             />
             <button
               type="submit"
-              className="w-full bg-slate-900 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 cursor-pointer"
+              className="w-full bg-ink text-paper py-2.5 rounded-md text-sm font-semibold hover:opacity-90 cursor-pointer"
             >
               Abrir Caja del Turno
             </button>
@@ -263,25 +269,25 @@ export default function AdminCanteen() {
           {/* KPIs del Turno Abierto */}
           {summary && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <div className="bg-paper-card p-4 rounded-md border border-paper-line">
                 <span className="text-xs text-slate-500">Ventas Brutas</span>
                 <p className="text-xl font-bold text-emerald-700">
                   ${summary.grossSales.toLocaleString("es-AR")}
                 </p>
               </div>
-              <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <div className="bg-paper-card p-4 rounded-md border border-paper-line">
                 <span className="text-xs text-slate-500">Gastos / Egresos</span>
                 <p className="text-xl font-bold text-red-600">
                   -${summary.totalExpenses.toLocaleString("es-AR")}
                 </p>
               </div>
-              <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <div className="bg-paper-card p-4 rounded-md border border-paper-line">
                 <span className="text-xs text-slate-500">Balance Neto</span>
                 <p className="text-xl font-bold">
                   ${summary.netBalance.toLocaleString("es-AR")}
                 </p>
               </div>
-              <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <div className="bg-paper-card p-4 rounded-md border border-paper-line">
                 <span className="text-xs text-slate-500">
                   Efectivo Esperado
                 </span>
@@ -301,7 +307,7 @@ export default function AdminCanteen() {
                   type="button"
                   disabled={prod.stock <= 0}
                   onClick={() => addToCart(prod)}
-                  className="bg-white p-4 rounded-xl border border-slate-200 text-left hover:border-slate-900 disabled:opacity-40 transition cursor-pointer flex flex-col justify-between"
+                  className="bg-paper-card p-4 rounded-md border border-paper-line text-left hover:border-slate-900 disabled:opacity-40 transition cursor-pointer flex flex-col justify-between"
                 >
                   <div>
                     <p className="font-bold text-sm leading-tight">
@@ -319,7 +325,7 @@ export default function AdminCanteen() {
             </div>
 
             {/* Ticket / Comanda */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4 h-fit">
+            <div className="bg-paper-card p-5 rounded-md border border-paper-line shadow-xs space-y-4 h-fit">
               <h3 className="font-bold text-base flex items-center gap-2">
                 <ShoppingCart className="h-4 w-4" /> Comanda Actual
               </h3>
@@ -364,7 +370,7 @@ export default function AdminCanteen() {
                 <select
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value)}
-                  className="w-full border rounded-xl px-3 py-2 text-sm"
+                  className="w-full border rounded-md px-3 py-2 text-sm"
                 >
                   <option value="efectivo">Efectivo</option>
                   <option value="transferencia">Transferencia / QR</option>
@@ -375,7 +381,7 @@ export default function AdminCanteen() {
                   type="button"
                   disabled={cart.length === 0}
                   onClick={handleCheckout}
-                  className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold text-sm hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                  className="w-full bg-club text-club-ink py-3 rounded-md font-bold text-sm hover:opacity-90 disabled:opacity-50 cursor-pointer"
                 >
                   Confirmar Venta
                 </button>
@@ -388,7 +394,7 @@ export default function AdminCanteen() {
       {/* Modal Nuevo Producto */}
       {showProductModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 text-sm">
+          <div className="bg-paper-card rounded-md max-w-sm w-full p-6 space-y-4 text-sm">
             <h3 className="text-lg font-bold">Agregar Producto a Cantina</h3>
             <form onSubmit={handleCreateProduct} className="space-y-3">
               <input
@@ -430,7 +436,7 @@ export default function AdminCanteen() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-slate-900 text-white rounded-lg font-semibold cursor-pointer"
+                  className="px-4 py-2 bg-ink text-paper rounded-lg font-semibold cursor-pointer"
                 >
                   Guardar
                 </button>
@@ -443,7 +449,7 @@ export default function AdminCanteen() {
       {/* Modal Registrar Egreso / Caja Chica */}
       {showExpenseModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 text-sm">
+          <div className="bg-paper-card rounded-md max-w-sm w-full p-6 space-y-4 text-sm">
             <h3 className="text-lg font-bold">Registrar Gasto / Egreso</h3>
             <form onSubmit={handleCreateExpense} className="space-y-3">
               <select

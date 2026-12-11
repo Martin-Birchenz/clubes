@@ -57,7 +57,7 @@ export default function SuperAdminDashboard() {
     try {
       const { data } = await api.get("/superadmin/tenants");
       setTenants(data.data || []);
-    } catch (err) {
+    } catch {
       setFeedback({ type: "error", text: "Error al cargar clubes" });
     } finally {
       setLoading(false);
@@ -114,7 +114,7 @@ export default function SuperAdminDashboard() {
         subscriptionStatus: nextStatus,
       });
       fetchTenants();
-    } catch (err) {
+    } catch {
       setFeedback({ type: "error", text: "No se pudo cambiar el estado" });
     }
   };

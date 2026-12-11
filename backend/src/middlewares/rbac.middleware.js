@@ -1,4 +1,9 @@
+/**
+ * Exige acceso a un módulo. Acepta un código o una lista (basta con uno).
+ * superadmin y club_admin pasan siempre; un rol con modules: ["all"] también.
+ */
 const requireModule = (moduleCode) => {
+  const required = Array.isArray(moduleCode) ? moduleCode : [moduleCode];
   return (req, res, next) => {
     if (!req.user) {
       return res
@@ -13,10 +18,14 @@ const requireModule = (moduleCode) => {
 
     const allowedModules = req.user.permissions?.modules || [];
 
-    if (!allowedModules.includes(moduleCode)) {
+    const ok =
+      allowedModules.includes("all") ||
+      required.some((code) => code !== "all" && allowedModules.includes(code));
+
+    if (!ok) {
       return res.status(403).json({
         success: false,
-        message: `Acceso denegado: no tenés permisos para el módulo '${moduleCode}'`,
+        message: `Acceso denegado: no tenés permisos para el módulo '${required[0]}'`,
       });
     }
 

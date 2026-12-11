@@ -1,10 +1,12 @@
 const pool = require("../config/db.js");
+const { todayLocal } = require("../utils/dates.js");
 
 class PublicBookingController {
   async getAvailability(req, res, next) {
     try {
       const tenantId = req.tenantId;
-      const date = req.query.date || new Date().toISOString().split("T")[0];
+      const requested = String(req.query.date || "");
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(requested) ? requested : todayLocal();
 
       const [disciplines] = await pool.query(
         "SELECT id, name, slug FROM disciplines WHERE tenant_id = ? AND has_bookings = 1 AND is_active = 1 ORDER BY name ASC",

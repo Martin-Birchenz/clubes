@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import Toaster from "./components/Toaster";
 
 // Layouts
 import PublicClubLayout from "./layouts/PublicClubLayout";
@@ -12,6 +13,7 @@ import LandingCommercial from "./pages/public/LandingCommercial";
 import PublicClubHome from "./pages/public/PublicClubHome";
 import MemberPortal from "./pages/public/MemberPortal";
 import PublicBookings from "./pages/public/PublicBookings";
+import PaymentResult from "./pages/public/PaymentResult";
 
 // Páginas Admin & SuperAdmin
 import Login from "./pages/admin/Login";
@@ -49,6 +51,7 @@ export default function App() {
             <Route index element={<PublicClubHome />} />
             <Route path="mi-carnet" element={<MemberPortal />} />
             <Route path="turnos" element={<PublicBookings />} />
+            <Route path="pago" element={<PaymentResult />} />
           </Route>
 
           {/* Login Unificado */}
@@ -83,6 +86,7 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
+        <Toaster />
       </BrowserRouter>
     </AuthProvider>
   );
