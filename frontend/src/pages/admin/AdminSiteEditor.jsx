@@ -3,11 +3,13 @@ import { Save, Upload, Plus, Trash2, Loader2 } from "lucide-react";
 import api from "../../config/api";
 import { notify } from "../../lib/notify";
 import { apiError } from "../../lib/format";
+import { HEADER_PATTERNS } from "../../lib/clubTheme";
 
 const EMPTY_FORM = {
   logoUrl: "",
   primaryColor: "#111827",
   secondaryColor: "#DC2626",
+  headerPattern: "liso",
   heroBannerUrl: "",
   heroSubtitle: "",
   foundedYear: "",
@@ -26,6 +28,7 @@ const EMPTY_FORM = {
 export default function AdminSiteEditor() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [loadingSite, setLoadingSite] = useState(true);
+  const [patternEnabled, setPatternEnabled] = useState(false);
   const [faqs, setFaqs] = useState([]);
   const [newFaq, setNewFaq] = useState({ question: "", answer: "" });
   const [uploadingField, setUploadingField] = useState(null);
@@ -51,6 +54,7 @@ export default function AdminSiteEditor() {
           }
         }
         setForm(next);
+        setPatternEnabled(Boolean(data.data?.features?.headerPattern));
       })
       .catch((err) => notify.error(apiError(err, "No se pudo cargar el sitio")))
       .finally(() => setLoadingSite(false));
@@ -92,7 +96,7 @@ export default function AdminSiteEditor() {
     setSaving(true);
     try {
       await api.put("/admin/site-content", form);
-      notify.success("Portal institucional actualizado");
+      notify.success("Cambios guardados. Recargá la página para ver los colores nuevos en el panel.");
     } catch (err) {
       notify.error(apiError(err, "Error al guardar cambios"));
     } finally {
@@ -123,7 +127,7 @@ export default function AdminSiteEditor() {
   };
 
   const imageField = (field, title, hint, alt) => (
-    <div className="border rounded-xl p-3.5 bg-slate-50 flex items-center justify-between gap-4">
+    <div className="border rounded-md p-3.5 bg-paper flex items-center justify-between gap-4">
       <div>
         <p className="font-semibold">{title}</p>
         <p className="text-xs text-slate-500">{hint}</p>
@@ -133,10 +137,10 @@ export default function AdminSiteEditor() {
           <img
             src={form[field]}
             alt={alt}
-            className="h-12 w-20 object-contain rounded border bg-white"
+            className="h-12 w-20 object-contain rounded border bg-paper-card"
           />
         )}
-        <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border rounded-lg text-xs font-semibold cursor-pointer hover:bg-slate-100">
+        <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-paper-card border rounded-lg text-xs font-semibold cursor-pointer hover:bg-paper">
           <Upload className="h-3.5 w-3.5" />
           {uploadingField === field ? "Subiendo..." : "Subir"}
           <input
@@ -173,7 +177,7 @@ export default function AdminSiteEditor() {
       {/* Formulario Principal + Subida Cloudinary */}
       <form
         onSubmit={handleSubmit}
-        className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4 text-sm"
+        className="bg-paper-card p-6 rounded-md border border-paper-line space-y-4 text-sm"
       >
         <div className="space-y-3">
           <h3 className="font-bold text-xs uppercase text-slate-500">
@@ -196,6 +200,26 @@ export default function AdminSiteEditor() {
               </span>
             </label>
           </div>
+          <label className="block">
+            <span className="block font-medium mb-1">Fondo del encabezado</span>
+            <select
+              value={form.headerPattern}
+              onChange={set("headerPattern")}
+              disabled={!patternEnabled}
+              className="w-full border rounded-md px-3 py-2 disabled:opacity-60"
+            >
+              {Object.entries(HEADER_PATTERNS).map(([id, p]) => (
+                <option key={id} value={id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+            <span className="text-xs text-ink-soft">
+              {patternEnabled
+                ? "Elegí el deporte principal del club: se dibuja su cancha en los encabezados."
+                : "Disponible cuando se aplique la actualización de base de datos 002."}
+            </span>
+          </label>
         </div>
 
         <div className="pt-2 border-t" />
@@ -311,7 +335,7 @@ export default function AdminSiteEditor() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 bg-ink text-paper px-5 py-2.5 rounded-md font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
           >
             <Save className="h-4 w-4" />
             {saving ? "Guardando..." : "Guardar Cambios del Sitio"}
@@ -320,7 +344,7 @@ export default function AdminSiteEditor() {
       </form>
 
       {/* Gestor de Preguntas Frecuentes (FAQs) */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4 text-sm">
+      <div className="bg-paper-card p-6 rounded-md border border-paper-line space-y-4 text-sm">
         <h3 className="text-lg font-bold">Preguntas Frecuentes (FAQs)</h3>
 
         <form onSubmit={handleAddFaq} className="space-y-2.5 border-b pb-4">
@@ -341,7 +365,7 @@ export default function AdminSiteEditor() {
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-ink text-paper px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
           >
             <Plus className="h-4 w-4" /> Agregar Pregunta
           </button>

@@ -135,7 +135,7 @@ export default function AdminMembers() {
             type="button"
             disabled={categories.length === 0}
             onClick={() => setEditing("new")}
-            className="inline-flex items-center gap-2 bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 bg-club text-club-ink px-4 py-2.5 rounded-md text-sm font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
           >
             <UserPlus className="h-4 w-4" /> Nuevo socio
           </button>
@@ -150,7 +150,7 @@ export default function AdminMembers() {
             type="button"
             disabled={importing}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 bg-ink text-paper px-4 py-2.5 rounded-md text-sm font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
           >
             <Upload className="h-4 w-4" />
             {importing ? "Procesando Excel..." : "Importar Padrón (.xlsx)"}
@@ -160,7 +160,7 @@ export default function AdminMembers() {
 
       {/* Reporte de Importación Zod */}
       {importReport && (
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-2 text-sm">
+        <div className="bg-paper-card border border-paper-line rounded-md p-4 shadow-xs space-y-2 text-sm">
           <div className="flex items-center justify-between">
             <span className="font-bold flex items-center gap-2 text-emerald-700">
               <CheckCircle2 className="h-4 w-4" />
@@ -194,7 +194,7 @@ export default function AdminMembers() {
       )}
 
       {/* Filtros y Buscador */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-3">
+      <div className="bg-paper-card p-4 rounded-md border border-paper-line flex flex-col sm:flex-row gap-3">
         <form onSubmit={handleSearchSubmit} className="flex-1 flex gap-2">
           <input
             type="text"
@@ -202,11 +202,11 @@ export default function AdminMembers() {
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Buscar socio"
             placeholder="Buscar por DNI, apellido, nombre o N° socio..."
-            className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm"
+            className="flex-1 border border-paper-dash rounded-lg px-3 py-2 text-sm"
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-ink text-paper px-4 py-2 rounded-lg text-sm font-medium cursor-pointer"
           >
             <Search className="h-4 w-4" /> Buscar
           </button>
@@ -216,7 +216,7 @@ export default function AdminMembers() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filtrar por estado"
-          className="border border-slate-300 rounded-lg px-3 py-2 text-sm"
+          className="border border-paper-dash rounded-lg px-3 py-2 text-sm"
         >
           <option value="">Todos los estados</option>
           <option value="active">Al día</option>
@@ -227,10 +227,10 @@ export default function AdminMembers() {
       </div>
 
       {/* Tabla de Socios */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+      <div className="bg-paper-card rounded-md border border-paper-line overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
+            <thead className="bg-paper text-slate-600 text-xs uppercase">
               <tr>
                 <th className="px-4 py-3">N° / DNI</th>
                 <th className="px-4 py-3">Socio</th>
@@ -240,7 +240,7 @@ export default function AdminMembers() {
                 <th className="px-4 py-3 text-right">Cobranza</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-paper-line">
               {loading ? (
                 <tr>
                   <td
@@ -263,7 +263,7 @@ export default function AdminMembers() {
                 </tr>
               ) : (
                 members.map((m) => (
-                  <tr key={m.id} className="hover:bg-slate-50">
+                  <tr key={m.id} className="hover:bg-paper">
                     <td className="px-4 py-3">
                       <div className="font-mono text-xs text-slate-500">
                         #{m.member_number}
@@ -296,7 +296,7 @@ export default function AdminMembers() {
                         type="button"
                         onClick={() => setEditing(m)}
                         aria-label={`Editar a ${m.first_name} ${m.last_name}`}
-                        className="inline-flex items-center gap-1 border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-100 cursor-pointer"
+                        className="inline-flex items-center gap-1 border border-paper-dash px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-paper cursor-pointer"
                       >
                         <Pencil className="h-3.5 w-3.5" /> Ficha
                       </button>
@@ -304,7 +304,7 @@ export default function AdminMembers() {
                         <button
                           type="button"
                           onClick={() => openPayment(m)}
-                          className="inline-flex items-center gap-1 bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-emerald-700 cursor-pointer"
+                          className="inline-flex items-center gap-1 bg-club text-club-ink px-3 py-1.5 rounded-lg text-xs font-semibold hover:opacity-90 cursor-pointer"
                         >
                           <DollarSign className="h-3.5 w-3.5" /> Cobrar Cuota
                         </button>
@@ -321,7 +321,7 @@ export default function AdminMembers() {
       {/* Modal Cobro Rápido de Cuota */}
       {payingMember && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+          <div className="bg-paper-card rounded-md max-w-md w-full p-6 shadow-xl space-y-4">
             <h3 className="text-lg font-bold">
               Registrar Cobro — {payingMember.last_name},{" "}
               {payingMember.first_name}
@@ -390,7 +390,7 @@ export default function AdminMembers() {
                 <button
                   type="submit"
                   disabled={paying}
-                  className="px-4 py-2 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-club text-club-ink font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
                 >
                   {paying ? "Registrando..." : "Confirmar Cobro"}
                 </button>

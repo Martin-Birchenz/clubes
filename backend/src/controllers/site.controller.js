@@ -3,6 +3,7 @@ const cloudinary = require("../config/cloudinary.js");
 const { definedOnly } = require("../schemas/admin.schema.js");
 const { EFFECTIVE_STATUS_SQL } = require("../utils/memberStatus.js");
 const { todayLocal } = require("../utils/dates.js");
+const { hasColumn } = require("../utils/schemaCaps.js");
 
 // Campo de la API -> columna de tenant_config (lista blanca)
 const SITE_FIELDS = {
@@ -30,9 +31,11 @@ class SiteController {
   /** Datos del club + contenido actual del sitio (para precargar el editor). */
   async getSite(req, res, next) {
     try {
-      const columns = Object.values(SITE_FIELDS)
-        .map((c) => `tc.${c}`)
-        .join(", ");
+      const withPattern = await hasColumn("tenant_config", "header_pattern");
+      const columns = [
+        ...Object.values(SITE_FIELDS).map((c) => `tc.${c}`),
+        withPattern ? "tc.header_pattern" : "'liso' AS header_pattern",
+      ].join(", ");
       const [rows] = await pool.query(
         `SELECT t.id, t.name, t.short_name, t.slug, t.plan_tier, t.subscription_status,
                 tc.has_memberships, tc.has_canteen, tc.has_bookings, tc.has_store,
@@ -52,6 +55,7 @@ class SiteController {
       for (const [field, column] of Object.entries(SITE_FIELDS)) {
         content[field] = r[column] ?? null;
       }
+      content.headerPattern = r.header_pattern || "liso";
       return res.status(200).json({
         success: true,
         data: {
@@ -73,6 +77,7 @@ class SiteController {
             hasSubcommissions: Boolean(r.has_subcommissions),
           },
           content,
+          features: { headerPattern: withPattern },
         },
       });
     } catch (error) {
@@ -86,6 +91,13 @@ class SiteController {
       const data = definedOnly(req.body);
       const sets = [];
       const params = [];
+      if (data.headerPattern !== undefined) {
+        if (await hasColumn("tenant_config", "header_pattern")) {
+          sets.push("header_pattern = ?");
+          params.push(data.headerPattern);
+        }
+        delete data.headerPattern; // sin la migración 002 se ignora
+      }
       for (const [field, value] of Object.entries(data)) {
         sets.push(`${SITE_FIELDS[field]} = ?`);
         params.push(value);
@@ -246,6 +258,33 @@ class SiteController {
         [tenantId, today],
       );
 
+      // Socios que vencen en los próximos 7 días (para avisar)
+      const [expiringMembers] = await pool.query(
+        `SELECT m.id, m.member_number, m.first_name, m.last_name, m.phone,
+                m.paid_until, mc.name AS category_name, mc.monthly_fee
+         FROM members m JOIN member_categories mc ON mc.id = m.category_id
+         WHERE m.tenant_id = ? AND m.status NOT IN ('suspended','inactive')
+           AND mc.is_exempt = 0 AND m.paid_until BETWEEN ? AND ?
+         ORDER BY m.paid_until ASC, m.last_name ASC
+         LIMIT 8`,
+        [tenantId, today, in7],
+      );
+
+      // Turnos de hoy (no cancelados), en orden horario
+      const [upcomingReservations] = await pool.query(
+        `SELECT r.id, DATE_FORMAT(r.start_time, '%H:%i') AS start_time,
+                DATE_FORMAT(r.end_time, '%H:%i') AS end_time, r.client_name,
+                r.reservation_type, r.payment_status, r.final_price, r.deposit_paid,
+                f.name AS facility_name, d.id AS discipline_id, d.name AS discipline_name
+         FROM reservations r
+         JOIN facilities f ON f.id = r.facility_id
+         JOIN disciplines d ON d.id = f.discipline_id
+         WHERE r.tenant_id = ? AND r.reservation_date = ? AND r.status = 'confirmed'
+         ORDER BY r.start_time ASC
+         LIMIT 30`,
+        [tenantId, today],
+      );
+
       const [[openCanteen]] = await pool.query(
         `SELECT COALESCE(SUM(expected_cash), 0) AS cash_in_registers, COUNT(*) AS open_boxes
          FROM cash_registers
@@ -262,6 +301,8 @@ class SiteController {
           monthlyPaymentsCount: Number(monthlyFees?.payments_count || 0),
           todayReservationsCount: Number(todayReservations?.count || 0),
           canteen: openCanteen,
+          expiringMembers,
+          upcomingReservations,
         },
       });
     } catch (error) {

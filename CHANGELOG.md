@@ -1,5 +1,16 @@
 # Changelog
 
+## Diseño "de club" — panel (11/12/2026)
+
+- Nueva identidad del panel (propuesta D · Combinada): papel crema, tipografía de cartel (Alfa Slab One + Work Sans),
+  menú lateral oscuro con banderita a bastones en los colores del club y escudo (logo o iniciales).
+- Colores del panel tomados de cada club, con texto legible calculado automáticamente.
+- Encabezado con fondo deportivo según el deporte principal: fútbol, pádel, básquet, pileta o liso
+  (se elige en "Sitio del club"; requiere `migrations/002`, sin ella queda "liso").
+- Inicio rediseñado: resumen en talones, turnos de hoy filtrables por disciplina, socios que vencen en 7 días
+  con botón "Avisar por WhatsApp" (gratis, desde el teléfono de la secretaría).
+- Resto de pantallas del panel adaptadas a la nueva paleta.
+
 ## Bloque 1 — Seguridad y correcciones críticas (10/12/2026)
 
 ### Seguridad

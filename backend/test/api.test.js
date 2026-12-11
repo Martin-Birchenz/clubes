@@ -381,3 +381,32 @@ test("ids no numéricos en la URL devuelven 400", async () => {
   const r = await call("GET", "/admin/members/abc", { token: ctx.A.token });
   assert.equal(r.status, 400);
 });
+
+test("dashboard trae vencimientos y turnos del día; fondo del encabezado", async () => {
+  const dash = await call("GET", "/admin/dashboard/summary", { token: ctx.A.token });
+  assert.equal(dash.status, 200);
+  assert.ok(Array.isArray(dash.body.data.expiringMembers));
+  assert.equal(dash.body.data.upcomingReservations.length, 1);
+  assert.equal(dash.body.data.upcomingReservations[0].start_time, "19:00");
+
+  const site = await call("GET", "/admin/site", { token: ctx.A.token });
+  const enabled = site.body.data.features.headerPattern;
+  const save = await call("PUT", "/admin/site-content", {
+    token: ctx.A.token,
+    body: { headerPattern: "padel" },
+  });
+  if (enabled) {
+    assert.equal(save.status, 200);
+    const again = await call("GET", "/admin/site", { token: ctx.A.token });
+    assert.equal(again.body.data.content.headerPattern, "padel");
+  } else {
+    // Sin la migración 002 se ignora sin romper
+    assert.equal(save.status, 400);
+    assert.equal(site.body.data.content.headerPattern, "liso");
+  }
+  const bad = await call("PUT", "/admin/site-content", {
+    token: ctx.A.token,
+    body: { headerPattern: "rugby" },
+  });
+  assert.equal(bad.status, 400);
+});

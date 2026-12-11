@@ -145,6 +145,7 @@ const siteContentSchema = z
     facebookUrl: optionalUrl,
     primaryColor: hexColor.optional(),
     secondaryColor: hexColor.optional(),
+    headerPattern: z.enum(["futbol", "padel", "basquet", "pileta", "liso"]).optional(),
   })
   .strict();
 

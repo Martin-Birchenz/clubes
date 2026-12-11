@@ -88,7 +88,7 @@ export default function MemberFormModal({ member, categories, onClose, onSaved }
     }
   };
 
-  const field = "w-full border border-slate-300 rounded-lg px-3 py-2";
+  const field = "w-full border border-paper-dash rounded-lg px-3 py-2";
 
   return (
     <div
@@ -97,7 +97,7 @@ export default function MemberFormModal({ member, categories, onClose, onSaved }
       aria-modal="true"
       aria-labelledby="member-form-title"
     >
-      <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl max-h-[92vh] overflow-y-auto">
+      <div className="bg-paper-card rounded-md max-w-2xl w-full p-6 shadow-xl max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h3 id="member-form-title" className="text-lg font-bold">
             {isEdit ? `Ficha de ${member.last_name}, ${member.first_name}` : "Nuevo socio"}
@@ -159,7 +159,7 @@ export default function MemberFormModal({ member, categories, onClose, onSaved }
 
           <div className="sm:col-span-2 flex flex-wrap justify-between gap-2 pt-3 border-t">
             {isEdit ? (
-              <button type="button" onClick={regenerateQr} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer hover:bg-slate-50">
+              <button type="button" onClick={regenerateQr} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer hover:bg-paper">
                 <RefreshCw className="h-3.5 w-3.5" /> Regenerar carnet QR
               </button>
             ) : (
@@ -172,7 +172,7 @@ export default function MemberFormModal({ member, categories, onClose, onSaved }
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ink text-paper font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isEdit ? "Guardar cambios" : "Dar de alta"}

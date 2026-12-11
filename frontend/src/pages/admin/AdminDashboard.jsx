@@ -1,20 +1,50 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  Users,
-  DollarSign,
-  CalendarDays,
-  Store,
-  QrCode,
-  Globe,
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useOutletContext } from "react-router-dom";
+import { MessageCircle } from "lucide-react";
 import api from "../../config/api";
+import ClubHeader from "../../components/ClubHeader";
 import { notify } from "../../lib/notify";
-import { apiError } from "../../lib/format";
+import { apiError, formatDate, formatMoney } from "../../lib/format";
+
+const TODAY_LABEL = new Intl.DateTimeFormat("es-AR", {
+  timeZone: "America/Argentina/Buenos_Aires",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+}).format(new Date());
+
+const PAYMENT_BADGE = {
+  paid: { label: "Pagado", className: "bg-emerald-100 text-emerald-900" },
+  partial: { label: "Seña paga", className: "bg-emerald-100 text-emerald-900" },
+  pending: { label: "Pago pendiente", className: "bg-amber-100 text-amber-900" },
+};
+
+/** Link de WhatsApp (gratis, lo manda la secretaría desde su teléfono). */
+function whatsappLink(phone, text) {
+  let digits = String(phone || "").replace(/\D/g, "");
+  if (!digits) return null;
+  digits = digits.replace(/^0+/, "");
+  if (!digits.startsWith("54")) digits = `549${digits}`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+function Ticket({ label, value, hint, valueClass = "" }) {
+  return (
+    <div className="ticket p-[18px]">
+      <p className="eyebrow">{label}</p>
+      <p className={`font-slab text-[30px] sm:text-[40px] xl:text-[44px] leading-none mt-2.5 break-words ${valueClass}`}>
+        {value}
+      </p>
+      {hint && <div className="mt-2 text-[13px] text-ink-soft">{hint}</div>}
+    </div>
+  );
+}
 
 export default function AdminDashboard() {
+  const { club } = useOutletContext() || { club: {} };
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
     api
@@ -24,119 +54,197 @@ export default function AdminDashboard() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return (
-      <p className="text-sm text-slate-500 py-8">
-        Cargando resumen ejecutivo...
-      </p>
-    );
-  }
+  const reservations = useMemo(() => stats?.upcomingReservations || [], [stats]);
+  const disciplines = useMemo(() => {
+    const map = new Map();
+    reservations.forEach((r) => map.set(r.discipline_id, r.discipline_name));
+    return [...map.entries()];
+  }, [reservations]);
+  const shown =
+    filter === "all" ? reservations : reservations.filter((r) => r.discipline_id === filter);
+
+  const m = stats?.members || {};
+  const expiring = stats?.expiringMembers || [];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold">Panel de Control</h2>
-        <p className="text-sm text-slate-500">
-          Resumen operativo y financiero en tiempo real del club
-        </p>
-      </div>
-
-      {/* KPIs Principales */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase mb-2">
-            <span>Socios Activos</span>
-            <Users className="h-4 w-4 text-blue-600" />
-          </div>
-          <p className="text-2xl font-extrabold">
-            {stats?.members?.active_count || 0}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">
-            De {stats?.members?.total || 0} vigentes ·{" "}
-            <Link to="/admin/socios" className="text-red-700 font-semibold hover:underline">
-              {stats?.members?.debtor_count || 0} con deuda
-            </Link>
-          </p>
-          {Number(stats?.members?.expiring_soon_count) > 0 && (
-            <p className="text-xs text-amber-700 mt-1">
-              {stats.members.expiring_soon_count} vencen en los próximos 7 días
-            </p>
-          )}
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase mb-2">
-            <span>Cuotas Cobradas (Mes)</span>
-            <DollarSign className="h-4 w-4 text-emerald-600" />
-          </div>
-          <p className="text-2xl font-extrabold text-emerald-700">
-            ${Number(stats?.monthlyFeesCollected || 0).toLocaleString("es-AR")}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">
-            {stats?.monthlyPaymentsCount || 0} cobros en el mes actual
-          </p>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase mb-2">
-            <span>Turnos Hoy</span>
-            <CalendarDays className="h-4 w-4 text-amber-600" />
-          </div>
-          <p className="text-2xl font-extrabold">
-            {stats?.todayReservationsCount || 0}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">
-            Reservas confirmadas en instalaciones
-          </p>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase mb-2">
-            <span>Efectivo en Cantina</span>
-            <Store className="h-4 w-4 text-purple-600" />
-          </div>
-          <p className="text-2xl font-extrabold">
-            $
-            {Number(stats?.canteen?.cash_in_registers || 0).toLocaleString(
-              "es-AR",
-            )}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">
-            {stats?.canteen?.open_boxes || 0} caja(s) abierta(s) en este momento
-          </p>
-        </div>
-      </div>
-
-      {/* Accesos Directos */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Link
-          to="/admin/socios"
-          className="bg-white border border-slate-200 hover:border-slate-900 p-4 rounded-xl text-center space-y-1.5 transition"
-        >
-          <Users className="h-5 w-5 mx-auto text-slate-700" />
-          <p className="text-xs font-bold">Cobrar Cuotas / Padrón</p>
-        </Link>
+    <div className="-m-4 md:-m-8">
+      <ClubHeader
+        pattern={club?.headerPattern}
+        eyebrow={`${club?.name || "El club"} · ${TODAY_LABEL}`}
+        title="El club, hoy"
+      >
         <Link
           to="/admin/turnos"
-          className="bg-white border border-slate-200 hover:border-slate-900 p-4 rounded-xl text-center space-y-1.5 transition"
+          className="inline-flex items-center min-h-12 px-5 border-2 border-current font-bold text-[15px] hover:bg-white/10"
         >
-          <CalendarDays className="h-5 w-5 mx-auto text-slate-700" />
-          <p className="text-xs font-bold">Agenda de Canchas</p>
+          Nuevo turno
         </Link>
         <Link
-          to="/admin/porteria"
-          className="bg-white border border-slate-200 hover:border-slate-900 p-4 rounded-xl text-center space-y-1.5 transition"
+          to="/admin/socios"
+          className="inline-flex items-center min-h-12 px-5 border-2 border-white bg-white text-ink font-bold text-[15px] hover:bg-paper"
         >
-          <QrCode className="h-5 w-5 mx-auto text-slate-700" />
-          <p className="text-xs font-bold">Escáner Portería QR</p>
+          Cobrar cuota
         </Link>
-        <Link
-          to="/admin/sitio"
-          className="bg-white border border-slate-200 hover:border-slate-900 p-4 rounded-xl text-center space-y-1.5 transition"
-        >
-          <Globe className="h-5 w-5 mx-auto text-slate-700" />
-          <p className="text-xs font-bold">Editar Sitio Web</p>
-        </Link>
+      </ClubHeader>
+
+      <div className="p-4 md:p-8 lg:px-10 space-y-6">
+        {loading ? (
+          <p className="text-sm text-ink-soft py-6">Cargando el resumen del club...</p>
+        ) : (
+          <>
+            <section aria-label="Resumen" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <Ticket
+                label="Socios al día"
+                value={Number(m.active_count || 0)}
+                hint={`de ${Number(m.total || 0)} vigentes`}
+              />
+              <Ticket
+                label="Con deuda"
+                value={Number(m.debtor_count || 0)}
+                valueClass="text-club"
+                hint={
+                  <Link to="/admin/socios" className="underline underline-offset-2 hover:text-ink">
+                    {Number(m.expiring_soon_count || 0)} vencen esta semana
+                  </Link>
+                }
+              />
+              <Ticket
+                label="Recaudado este mes"
+                value={formatMoney(stats?.monthlyFeesCollected)}
+                hint={
+                  Number(stats?.monthlyPaymentsCount) === 1
+                    ? "1 cobro de cuota"
+                    : `${stats?.monthlyPaymentsCount || 0} cobros de cuota`
+                }
+              />
+              <Ticket
+                label="Turnos hoy"
+                value={stats?.todayReservationsCount || 0}
+                hint={
+                  Number(stats?.canteen?.open_boxes) > 0
+                    ? `Cantina abierta · ${formatMoney(stats.canteen.cash_in_registers)} en caja`
+                    : "Cantina cerrada"
+                }
+              />
+            </section>
+
+            <section className="paper-card p-5 md:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-2xl">Turnos de hoy</h2>
+                {disciplines.length > 1 && (
+                  <div role="group" aria-label="Filtrar por disciplina" className="flex flex-wrap gap-1.5">
+                    {[["all", "Todas"], ...disciplines].map(([id, name]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={filter === id}
+                        onClick={() => setFilter(id)}
+                        className={`min-h-11 px-3.5 border border-ink text-sm font-semibold cursor-pointer ${
+                          filter === id ? "bg-ink text-paper" : "bg-transparent hover:bg-paper"
+                        }`}
+                      >
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {shown.length === 0 ? (
+                <div className="mt-4 py-8 text-center text-ink-soft">
+                  <p>No hay turnos confirmados para hoy.</p>
+                  <Link to="/admin/turnos" className="mt-2 inline-block font-semibold text-ink underline">
+                    Ir al turnero
+                  </Link>
+                </div>
+              ) : (
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full min-w-[560px] border-collapse text-[15px]">
+                    <thead>
+                      <tr className="text-left eyebrow">
+                        <th className="py-2 border-b-2 border-ink w-20">Hora</th>
+                        <th className="py-2 border-b-2 border-ink">Espacio</th>
+                        <th className="py-2 border-b-2 border-ink">Quién</th>
+                        <th className="py-2 border-b-2 border-ink w-40">Pago</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {shown.map((r) => {
+                        const badge = PAYMENT_BADGE[r.payment_status] || PAYMENT_BADGE.pending;
+                        return (
+                          <tr key={r.id} className="border-b border-dotted border-paper-dash last:border-0">
+                            <td className="py-3 font-slab text-[17px]">{r.start_time}</td>
+                            <td className="py-3 pr-2">
+                              <span className="font-semibold">{r.facility_name}</span>
+                              <span className="block text-[13px] text-ink-soft">
+                                {r.discipline_name} · hasta {r.end_time}
+                              </span>
+                            </td>
+                            <td className="py-3 pr-2">
+                              {r.client_name}
+                              {r.reservation_type === "fixed_weekly" && (
+                                <span className="block text-[13px] text-ink-soft">Turno fijo</span>
+                              )}
+                            </td>
+                            <td className="py-3">
+                              <span className={`px-2.5 py-1 rounded-full text-[13px] font-semibold ${badge.className}`}>
+                                {badge.label}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <section className="paper-card p-5 md:p-6">
+              <h2 className="text-2xl">Vencen esta semana</h2>
+              {expiring.length === 0 ? (
+                <p className="mt-3 text-ink-soft">Ningún socio vence en los próximos 7 días.</p>
+              ) : (
+                <ul className="mt-3">
+                  {expiring.map((s) => {
+                    const link = whatsappLink(
+                      s.phone,
+                      `Hola ${s.first_name}! Te escribimos de ${club?.name || "el club"}: tu cuota vence el ${formatDate(s.paid_until)}. Podés abonarla en secretaría o por transferencia. ¡Gracias!`,
+                    );
+                    return (
+                      <li
+                        key={s.id}
+                        className="flex flex-wrap items-center justify-between gap-3 py-3 border-b border-dotted border-paper-dash last:border-0"
+                      >
+                        <div>
+                          <p className="font-semibold">
+                            N° {s.member_number} · {s.last_name}, {s.first_name}
+                          </p>
+                          <p className="text-[13px] text-ink-soft">
+                            {s.category_name} · vence el {formatDate(s.paid_until)}
+                          </p>
+                        </div>
+                        {link ? (
+                          <a
+                            href={link}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-2 min-h-11 px-3.5 border border-ink text-sm font-semibold hover:bg-paper"
+                          >
+                            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                            Avisar por WhatsApp
+                          </a>
+                        ) : (
+                          <span className="text-[13px] text-ink-soft">Sin celular cargado</span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          </>
+        )}
       </div>
     </div>
   );

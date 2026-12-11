@@ -184,7 +184,7 @@ export default function AdminBookings() {
 
         <button
           onClick={() => setShowSetupModal(true)}
-          className="inline-flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 cursor-pointer"
+          className="inline-flex items-center gap-2 bg-ink text-paper px-4 py-2.5 rounded-md text-sm font-semibold hover:opacity-90 cursor-pointer"
         >
           <Settings className="h-4 w-4" /> Configurar Canchas
         </button>
@@ -192,15 +192,15 @@ export default function AdminBookings() {
 
       {/* Pestañas aisladas por Disciplina */}
       {disciplines.length > 0 && (
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        <div className="flex flex-wrap gap-2 border-b border-paper-line pb-3">
           {disciplines.map((d) => (
             <button
               key={d.id}
               onClick={() => setSelectedDisciplineId(d.id)}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
+              className={`px-4 py-2 rounded-md text-sm font-semibold transition cursor-pointer ${
                 selectedDisciplineId === d.id
-                  ? "bg-slate-950 text-white"
-                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+                  ? "bg-ink text-paper"
+                  : "bg-paper-card text-slate-700 border border-paper-line hover:bg-paper"
               }`}
             >
               {d.name}
@@ -210,13 +210,13 @@ export default function AdminBookings() {
       )}
 
       {disciplines.length === 0 ? (
-        <div className="bg-white rounded-2xl p-8 text-center border border-slate-200 space-y-3">
+        <div className="bg-paper-card rounded-md p-8 text-center border border-paper-line space-y-3">
           <p className="text-slate-600">
             Este club todavía no tiene disciplinas configuradas.
           </p>
           <button
             onClick={() => setShowSetupModal(true)}
-            className="inline-flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 bg-ink text-paper px-4 py-2 rounded-md text-sm font-semibold cursor-pointer"
           >
             <Plus className="h-4 w-4" /> Crear Primera Disciplina
           </button>
@@ -224,7 +224,7 @@ export default function AdminBookings() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Formulario Nueva Reserva */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs h-fit space-y-4">
+          <div className="bg-paper-card p-5 rounded-md border border-paper-line shadow-xs h-fit space-y-4">
             <h3 className="font-bold text-base">Agendar Turno / Evento</h3>
 
             {activeFacilities.length === 0 ? (
@@ -361,7 +361,7 @@ export default function AdminBookings() {
 
                 <button
                   type="submit"
-                  className="w-full bg-slate-900 text-white py-2.5 rounded-xl font-semibold hover:bg-slate-800 cursor-pointer"
+                  className="w-full bg-ink text-paper py-2.5 rounded-md font-semibold hover:opacity-90 cursor-pointer"
                 >
                   Confirmar Reserva
                 </button>
@@ -370,7 +370,7 @@ export default function AdminBookings() {
           </div>
 
           {/* Grilla Diaria */}
-          <div className="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+          <div className="lg:col-span-2 bg-paper-card p-5 rounded-md border border-paper-line shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base flex items-center gap-2">
                 <Calendar className="h-4 w-4" /> Agenda del Día
@@ -379,7 +379,7 @@ export default function AdminBookings() {
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm"
+                className="border border-paper-dash rounded-lg px-3 py-1.5 text-sm"
               />
             </div>
 
@@ -394,7 +394,7 @@ export default function AdminBookings() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase text-slate-600">
+                  <thead className="bg-paper text-xs uppercase text-slate-600">
                     <tr>
                       <th className="px-3 py-2.5">Horario</th>
                       <th className="px-3 py-2.5">Espacio</th>
@@ -403,7 +403,7 @@ export default function AdminBookings() {
                       <th className="px-3 py-2.5 text-right">Acciones</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-paper-line">
                     {reservations.map((r) => (
                       <tr key={r.id}>
                         <td className="px-3 py-3 font-mono font-bold text-xs">
@@ -475,7 +475,7 @@ export default function AdminBookings() {
       {/* Modal Configuración de Disciplinas y Canchas */}
       {showSetupModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-5 text-sm">
+          <div className="bg-paper-card rounded-md max-w-lg w-full p-6 shadow-xl space-y-5 text-sm">
             <h3 className="text-lg font-bold">
               Configurar Disciplinas e Instalaciones
             </h3>
@@ -497,7 +497,7 @@ export default function AdminBookings() {
                 />
                 <button
                   type="submit"
-                  className="bg-slate-900 text-white px-4 py-2 rounded-lg font-semibold cursor-pointer"
+                  className="bg-ink text-paper px-4 py-2 rounded-lg font-semibold cursor-pointer"
                 >
                   Agregar
                 </button>
@@ -565,7 +565,7 @@ export default function AdminBookings() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full bg-emerald-600 text-white py-2 rounded-lg font-semibold cursor-pointer"
+                  className="w-full bg-club text-club-ink py-2 rounded-lg font-semibold cursor-pointer"
                 >
                   Guardar Cancha / Espacio
                 </button>
