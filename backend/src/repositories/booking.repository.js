@@ -1,5 +1,6 @@
 const pool = require("../config/db.js");
 const { hasColumn } = require("../utils/schemaCaps.js");
+const { occupyingClause } = require("../utils/reservationStatus.js");
 
 class BookingRepository {
   async getDisciplines(tenantId, allowedDisciplineIds = null) {
@@ -160,9 +161,10 @@ class BookingRepository {
         err.statusCode = 400;
         throw err;
       }
+      const occupying = await occupyingClause();
       const [overlap] = await conn.query(
         `SELECT id${withCapacity ? ", party_size" : ""} FROM reservations
-         WHERE tenant_id = ? AND facility_id = ? AND reservation_date = ? AND status != 'cancelled'
+         WHERE tenant_id = ? AND facility_id = ? AND reservation_date = ? AND ${occupying}
            AND (? < end_time AND ? > start_time)`,
         [
           tenantId,

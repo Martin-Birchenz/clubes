@@ -6,6 +6,7 @@ const accessController = require("../controllers/access.controller.js");
 const posController = require("../controllers/pos.controller.js");
 const siteController = require("../controllers/site.controller.js");
 const scheduleController = require("../controllers/schedule.controller.js");
+const paymentsController = require("../controllers/payments.controller.js");
 const { authenticate } = require("../middlewares/auth.middleware.js");
 const { requireAdminTenant } = require("../middlewares/tenant.middleware.js");
 const { requireModule } = require("../middlewares/rbac.middleware.js");
@@ -174,6 +175,15 @@ router.post("/faqs", ADMIN, validate(s.createFaqSchema), (req, res, next) =>
   siteController.createFaq(req, res, next),
 );
 router.delete("/faqs/:id", ADMIN, (req, res, next) => siteController.deleteFaq(req, res, next));
+
+// ── Mercado Pago ───────────────────────────────────────────────────────
+router.get("/mercadopago", (req, res, next) => paymentsController.status(req, res, next));
+router.post("/mercadopago/connect", ADMIN, (req, res, next) => paymentsController.connect(req, res, next));
+router.delete("/mercadopago", ADMIN, (req, res, next) => paymentsController.disconnect(req, res, next));
+router.get("/payments/online", MEMBERS, (req, res, next) => paymentsController.recent(req, res, next));
+router.post("/members/:id/payment-link", MEMBERS, (req, res, next) =>
+  paymentsController.memberLink(req, res, next),
+);
 
 // ── Dashboard ──────────────────────────────────────────────────────────
 router.get("/dashboard/summary", (req, res, next) =>

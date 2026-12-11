@@ -2,6 +2,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const pool = require("../config/db.js");
 const tenantRepository = require("../repositories/tenant.repository.js");
+const paymentsService = require("./payments.service.js");
 
 const DUMMY_HASH = bcrypt.hashSync("dummy-password-for-timing", 10);
 
@@ -113,6 +114,7 @@ class TenantService {
         hasColonia: Boolean(config.has_colonia),
         hasQrAccess: Boolean(config.has_qr_access),
         hasSubcommissions: Boolean(config.has_subcommissions),
+        onlinePayments: await paymentsService.isTenantConnected(config.id),
       },
       contact: {
         instagramUrl: config.instagram_url,

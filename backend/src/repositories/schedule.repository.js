@@ -3,6 +3,7 @@ const { hasColumn } = require("../utils/schemaCaps.js");
 const { buildSlots, toMin } = require("../utils/slots.js");
 const { todayLocal, DEFAULT_TZ } = require("../utils/dates.js");
 const { httpError } = require("../utils/httpError.js");
+const { occupyingClause } = require("../utils/reservationStatus.js");
 
 const weekdayOf = (ymd) => new Date(`${ymd}T12:00:00Z`).getUTCDay();
 
@@ -170,13 +171,14 @@ class ScheduleRepository {
        WHERE tenant_id = ? AND facility_id IN (?) AND weekday = ?`,
       [tenantId, ids, weekday],
     );
+    const occupying = await occupyingClause("r");
     const [reservations] = await pool.query(
       `SELECT r.id, r.facility_id, TIME_FORMAT(r.start_time, '%H:%i') AS start_time,
-              TIME_FORMAT(r.end_time, '%H:%i') AS end_time, r.party_size,
+              TIME_FORMAT(r.end_time, '%H:%i') AS end_time, r.party_size, r.status,
               r.client_name, r.client_phone, r.payment_status, r.final_price, r.deposit_paid,
               r.reservation_type, r.series_id, r.notes
        FROM reservations r
-       WHERE r.tenant_id = ? AND r.facility_id IN (?) AND r.reservation_date = ? AND r.status = 'confirmed'
+       WHERE r.tenant_id = ? AND r.facility_id IN (?) AND r.reservation_date = ? AND ${occupying}
        ORDER BY r.start_time`,
       [tenantId, ids, date],
     );
@@ -224,12 +226,13 @@ class ScheduleRepository {
   }
 
   /** Verifica lugar libre (exclusivo o por cupo) dentro de una transacción. */
-  async assertRoom(conn, tenantId, facility, date, startTime, endTime, partySize = 1) {
+  async assertRoom(conn, tenantId, facility, date, startTime, endTime, partySize = 1, excludeId = 0) {
+    const occupying = await occupyingClause();
     const [rows] = await conn.query(
       `SELECT COALESCE(SUM(party_size), 0) AS used, COUNT(*) AS n FROM reservations
-       WHERE tenant_id = ? AND facility_id = ? AND reservation_date = ? AND status != 'cancelled'
-         AND (? < end_time AND ? > start_time)`,
-      [tenantId, facility.id, date, startTime, endTime],
+       WHERE tenant_id = ? AND facility_id = ? AND reservation_date = ? AND ${occupying}
+         AND (? < end_time AND ? > start_time) AND id <> ?`,
+      [tenantId, facility.id, date, startTime, endTime, excludeId],
     );
     const capacity = Number(facility.capacity) || 1;
     const used = capacity > 1 ? Number(rows[0].used) : Number(rows[0].n);

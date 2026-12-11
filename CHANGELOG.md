@@ -1,5 +1,23 @@
 # Changelog
 
+## Mercado Pago en todo el sistema (11/12/2026)
+
+Requiere `migrations/004_mercadopago.sql` (no destructiva) y la configuración de la app de Mercado Pago
+(ver `backend/README.md`). Sin eso, todo sigue funcionando con cobro manual.
+
+- Vinculación de la cuenta de cada club por OAuth (botón "Vincular mi Mercado Pago"); la plata va directo al club,
+  sin comisión de la plataforma. Tokens cifrados (AES-256-GCM) y renovación automática.
+- Cuotas: el socio paga 1, 2, 3, 6 o 12 meses desde "Mi carnet"; secretaría puede mandar un link de pago por WhatsApp
+  desde el cobro de cuota y desde "Vencen esta semana". El pago acreditado actualiza el vencimiento solo.
+- Turnos: reserva online desde la web con seña; el turno queda apartado 20 minutos y se libera si no se paga
+  o se rechaza. La agenda muestra "Esperando seña online".
+- Notificaciones de Mercado Pago con firma verificada (opcional) y verificación del pago contra la API:
+  referencia, importe y moneda. Idempotente.
+- Página de regreso del pago con el resultado (y consulta automática si quedó pendiente).
+- "Últimos cobros online" en Sitio del club, con aviso de cobros a revisar o devolver.
+- Se quitó el botón "Pagar con Mercado Pago" decorativo que no hacía nada.
+- 6 tests nuevos contra un simulador de la API de Mercado Pago. Total: 30.
+
 ## Turnos para todas las disciplinas (11/12/2026)
 
 Requiere `migrations/003_turnos.sql` (no destructiva). Sin ella el turnero sigue funcionando en modo básico (carga manual).

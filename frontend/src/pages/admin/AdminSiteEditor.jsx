@@ -4,6 +4,7 @@ import api from "../../config/api";
 import { notify } from "../../lib/notify";
 import { apiError } from "../../lib/format";
 import { HEADER_PATTERNS } from "../../lib/clubTheme";
+import MercadoPagoCard from "../../components/MercadoPagoCard";
 
 const EMPTY_FORM = {
   logoUrl: "",
@@ -342,6 +343,8 @@ export default function AdminSiteEditor() {
           </button>
         </div>
       </form>
+
+      <MercadoPagoCard />
 
       {/* Gestor de Preguntas Frecuentes (FAQs) */}
       <div className="bg-paper-card p-6 rounded-md border border-paper-line space-y-4 text-sm">

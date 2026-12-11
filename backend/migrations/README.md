@@ -8,6 +8,7 @@ en orden, después de un backup (`mysqldump`), primero en una copia de la base.
 | `001_indices_historial.sql` | No destructiva | Índice para listar pagos por socio |
 | `002_header_pattern.sql` | No destructiva | Fondo deportivo del encabezado por club |
 | `003_turnos.sql` | No destructiva | Horarios por cancha, seña, cupo y turnos fijos |
+| `004_mercadopago.sql` | No destructiva | Cuentas de Mercado Pago por club, cobros online, reservas apartadas |
 
 ## Limpieza de datos de prueba (pendiente de tu autorización)
 

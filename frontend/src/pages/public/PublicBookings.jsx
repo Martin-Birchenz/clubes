@@ -26,7 +26,33 @@ const TIME_SLOTS = [
 ];
 
 export default function PublicBookings() {
-  const { tenant, contact } = useTenant();
+  const { tenant, contact, flags } = useTenant();
+  // Reserva online con seña (Mercado Pago)
+  const [booking, setBooking] = useState(null); // { fac, slot }
+  const [bookingForm, setBookingForm] = useState({ clientName: "", clientPhone: "", partySize: 1 });
+  const [bookingError, setBookingError] = useState(null);
+  const [bookingBusy, setBookingBusy] = useState(false);
+
+  const submitBooking = async (e) => {
+    e.preventDefault();
+    setBookingBusy(true);
+    setBookingError(null);
+    try {
+      const { data: res } = await api.post(`/public/c/${tenant.slug}/bookings/checkout`, {
+        facilityId: booking.fac.id,
+        date,
+        start: booking.slot.start,
+        end: booking.slot.end,
+        clientName: bookingForm.clientName,
+        clientPhone: bookingForm.clientPhone,
+        partySize: Number(bookingForm.partySize) || 1,
+      });
+      window.location.assign(res.data.initPoint);
+    } catch (err) {
+      setBookingError(err.response?.data?.message || "No se pudo iniciar la reserva");
+      setBookingBusy(false);
+    }
+  };
   const today = todayAR();
 
   const [date, setDate] = useState(today);
@@ -203,6 +229,24 @@ export default function PublicBookings() {
                     );
                   }
 
+                  if (useRealSlots && flags.onlinePayments && fac.depositAmount > 0 && real) {
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => {
+                          setBookingError(null);
+                          setBooking({ fac, slot: real });
+                        }}
+                        className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-600 hover:text-white transition text-xs font-bold cursor-pointer"
+                      >
+                        <span className="flex items-center gap-1">
+                          <CheckCircle2 className="h-3.5 w-3.5" /> {slot}
+                        </span>
+                        <span>Reservar</span>
+                      </button>
+                    );
+                  }
                   return waUrl ? (
                     <a
                       key={slot}
@@ -228,6 +272,50 @@ export default function PublicBookings() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+      {booking && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pb-title">
+          <form onSubmit={submitBooking} className="bg-surface w-full max-w-md rounded-2xl p-6 space-y-4 text-sm">
+            <div>
+              <h2 id="pb-title" className="text-xl font-bold">Reservar {booking.fac.name}</h2>
+              <p className="text-gray-600">
+                {new Date(`${date}T12:00:00Z`).toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}
+                {" · "}
+                {displayTime(booking.slot.start)} a {displayTime(booking.slot.end)} h
+              </p>
+            </div>
+            <label className="block">
+              <span className="block font-semibold mb-1">Tu nombre</span>
+              <input required minLength={2} value={bookingForm.clientName} onChange={(e) => setBookingForm({ ...bookingForm, clientName: e.target.value })} className="w-full border rounded-lg px-3 py-2.5" autoFocus />
+            </label>
+            <label className="block">
+              <span className="block font-semibold mb-1">Celular</span>
+              <input type="tel" required minLength={6} value={bookingForm.clientPhone} onChange={(e) => setBookingForm({ ...bookingForm, clientPhone: e.target.value })} className="w-full border rounded-lg px-3 py-2.5" />
+            </label>
+            {booking.fac.capacity > 1 && (
+              <label className="block">
+                <span className="block font-semibold mb-1">Personas</span>
+                <input type="number" min="1" max={booking.slot.remaining || booking.fac.capacity} value={bookingForm.partySize} onChange={(e) => setBookingForm({ ...bookingForm, partySize: e.target.value })} className="w-full border rounded-lg px-3 py-2.5" />
+              </label>
+            )}
+            <p className="rounded-xl bg-gray-50 p-3 text-gray-700">
+              Para confirmar se paga una seña de{" "}
+              <strong>
+                ${(Number(booking.fac.depositAmount) * (booking.fac.capacity > 1 ? Number(bookingForm.partySize) || 1 : 1)).toLocaleString("es-AR")}
+              </strong>{" "}
+              con Mercado Pago. El turno queda apartado 20 minutos mientras pagás.
+            </p>
+            {bookingError && <p role="alert" className="text-red-700">{bookingError}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setBooking(null)} className="px-4 py-2.5 rounded-xl border font-semibold cursor-pointer">
+                Cancelar
+              </button>
+              <button type="submit" disabled={bookingBusy} className="px-5 py-2.5 rounded-xl bg-[#009ee3] text-white font-bold disabled:opacity-60 cursor-pointer">
+                {bookingBusy ? "Abriendo Mercado Pago…" : "Pagar seña"}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

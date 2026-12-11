@@ -37,7 +37,10 @@ const legacyFacility = (f) => ({
 });
 
 function ReservationRow({ r, onUpdate }) {
-  const badge = PAYMENT[r.payment_status] || PAYMENT.pending;
+  const badge =
+    r.status === "pending_payment"
+      ? { label: "Esperando seña online", className: "bg-sky-100 text-sky-900" }
+      : PAYMENT[r.payment_status] || PAYMENT.pending;
   return (
     <li className="py-3 flex flex-wrap items-center justify-between gap-3 border-b border-dotted border-paper-dash last:border-0">
       <div className="min-w-0">

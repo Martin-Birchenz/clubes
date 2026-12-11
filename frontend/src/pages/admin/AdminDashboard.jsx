@@ -5,6 +5,7 @@ import api from "../../config/api";
 import ClubHeader from "../../components/ClubHeader";
 import { notify } from "../../lib/notify";
 import { apiError, formatDate, formatMoney } from "../../lib/format";
+import { sendPaymentLink } from "../../lib/paymentLink";
 
 const TODAY_LABEL = new Intl.DateTimeFormat("es-AR", {
   timeZone: "America/Argentina/Buenos_Aires",
@@ -45,6 +46,14 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
+  const [mpConnected, setMpConnected] = useState(false);
+
+  useEffect(() => {
+    api
+      .get("/admin/mercadopago")
+      .then(({ data }) => setMpConnected(Boolean(data.data?.connected)))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     api
@@ -224,7 +233,16 @@ export default function AdminDashboard() {
                             {s.category_name} · vence el {formatDate(s.paid_until)}
                           </p>
                         </div>
-                        {link ? (
+                        {mpConnected ? (
+                          <button
+                            type="button"
+                            onClick={() => sendPaymentLink({ member: s, months: 1, clubName: club?.name })}
+                            className="inline-flex items-center gap-2 min-h-11 px-3.5 border border-ink text-sm font-semibold hover:bg-paper cursor-pointer"
+                          >
+                            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                            Mandar link de pago
+                          </button>
+                        ) : link ? (
                           <a
                             href={link}
                             target="_blank"

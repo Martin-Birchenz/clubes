@@ -156,61 +156,65 @@ class MemberRepository {
     return qr;
   }
 
-  async registerPaymentAcid({
-    tenantId,
-    memberId,
-    userId,
-    amount,
-    monthsCovered,
-    paymentMethod,
-  }) {
+  async registerPaymentAcid(data) {
     const conn = await pool.getConnection();
     try {
       await conn.beginTransaction();
-
-      // Bloqueo de fila del socio para evitar cobros duplicados concurrentes
-      const [members] = await conn.query(
-        "SELECT id, paid_until, status FROM members WHERE id = ? AND tenant_id = ? FOR UPDATE",
-        [memberId, tenantId],
-      );
-
-      if (members.length === 0) throw httpError(404, "Socio no encontrado en este club");
-      if (members[0].status === "inactive") {
-        throw httpError(409, "El socio está dado de baja: reactivalo antes de cobrar");
-      }
-
-      // Nueva fecha: si ya tenía vencimiento futuro suma meses sobre ese; si no, desde hoy
-      // ("hoy" en hora argentina, no en UTC del servidor de base de datos)
-      const today = todayLocal();
-      const [dateRows] = await conn.query(
-        `SELECT DATE_FORMAT(DATE_ADD(GREATEST(COALESCE(?, ?), ?), INTERVAL ? MONTH), '%Y-%m-%d') AS next_paid_until`,
-        [members[0].paid_until, today, today, monthsCovered],
-      );
-      const newPaidUntil = dateRows[0].next_paid_until;
-
-      const [ins] = await conn.query(
-        `INSERT INTO member_payments
-          (tenant_id, member_id, recorded_by_user_id, amount, months_covered, new_paid_until, payment_method)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [tenantId, memberId, userId, amount, monthsCovered, newPaidUntil, paymentMethod],
-      );
-
-      // Un socio suspendido sigue suspendido aunque pague (decisión administrativa)
-      await conn.query(
-        `UPDATE members
-         SET status = IF(status = 'suspended', 'suspended', 'active'), paid_until = ?
-         WHERE id = ? AND tenant_id = ?`,
-        [newPaidUntil, memberId, tenantId],
-      );
-
+      const result = await this.applyPayment(conn, data);
       await conn.commit();
-      return { paymentId: ins.insertId, memberId, newPaidUntil };
+      return result;
     } catch (error) {
       await conn.rollback();
       throw error;
     } finally {
       conn.release();
     }
+  }
+
+  /**
+   * Registra un cobro de cuota dentro de una transacción abierta por quien
+   * llama (cobro en ventanilla o pago aprobado de Mercado Pago).
+   */
+  async applyPayment(
+    conn,
+    { tenantId, memberId, userId, amount, monthsCovered, paymentMethod, externalReference = null, allowInactive = false },
+  ) {
+    // Bloqueo de fila del socio para evitar cobros duplicados concurrentes
+    const [members] = await conn.query(
+      "SELECT id, paid_until, status FROM members WHERE id = ? AND tenant_id = ? FOR UPDATE",
+      [memberId, tenantId],
+    );
+
+    if (members.length === 0) throw httpError(404, "Socio no encontrado en este club");
+    if (members[0].status === "inactive" && !allowInactive) {
+      throw httpError(409, "El socio está dado de baja: reactivalo antes de cobrar");
+    }
+
+    // Nueva fecha: si ya tenía vencimiento futuro suma meses sobre ese; si no, desde hoy
+    // ("hoy" en hora argentina, no en UTC del servidor de base de datos)
+    const today = todayLocal();
+    const [dateRows] = await conn.query(
+      `SELECT DATE_FORMAT(DATE_ADD(GREATEST(COALESCE(?, ?), ?), INTERVAL ? MONTH), '%Y-%m-%d') AS next_paid_until`,
+      [members[0].paid_until, today, today, monthsCovered],
+    );
+    const newPaidUntil = dateRows[0].next_paid_until;
+
+    const [ins] = await conn.query(
+      `INSERT INTO member_payments
+        (tenant_id, member_id, recorded_by_user_id, amount, months_covered, new_paid_until, payment_method, external_reference)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [tenantId, memberId, userId || null, amount, monthsCovered, newPaidUntil, paymentMethod, externalReference],
+    );
+
+    // Un socio suspendido sigue suspendido aunque pague (decisión administrativa)
+    await conn.query(
+      `UPDATE members
+       SET status = IF(status = 'suspended', 'suspended', 'active'), paid_until = ?
+       WHERE id = ? AND tenant_id = ?`,
+      [newPaidUntil, memberId, tenantId],
+    );
+
+    return { paymentId: ins.insertId, memberId, newPaidUntil };
   }
 }
 

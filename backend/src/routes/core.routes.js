@@ -13,6 +13,7 @@ const { resolvePublicTenant } = require("../middlewares/tenant.middleware.js");
 const publicMemberController = require("../controllers/publicMember.controller.js");
 const publicBookingController = require("../controllers/publicBooking.controller.js");
 const scheduleController = require("../controllers/schedule.controller.js");
+const paymentsController = require("../controllers/payments.controller.js");
 
 const router = Router();
 
@@ -52,6 +53,27 @@ router.get(
   memberLookupLimiter,
   resolvePublicTenant,
   (req, res, next) => publicMemberController.lookupByDni(req, res, next),
+);
+
+// ── Mercado Pago ───────────────────────────────────────────────────────
+router.get("/mercadopago/oauth/callback", publicLimiter, (req, res) =>
+  paymentsController.oauthCallback(req, res),
+);
+router.post("/mercadopago/webhook", (req, res) => paymentsController.webhook(req, res));
+router.post(
+  "/public/c/:slug/members/:dni/checkout",
+  memberLookupLimiter,
+  resolvePublicTenant,
+  (req, res, next) => paymentsController.publicMemberCheckout(req, res, next),
+);
+router.post(
+  "/public/c/:slug/bookings/checkout",
+  memberLookupLimiter,
+  resolvePublicTenant,
+  (req, res, next) => paymentsController.publicBookingCheckout(req, res, next),
+);
+router.get("/public/c/:slug/payments/:ref", publicLimiter, resolvePublicTenant, (req, res, next) =>
+  paymentsController.publicStatus(req, res, next),
 );
 
 router.get(

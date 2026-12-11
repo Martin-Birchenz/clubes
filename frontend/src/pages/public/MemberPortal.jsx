@@ -21,6 +21,25 @@ export default function MemberPortal() {
   const [member, setMember] = useState(null);
   const [error, setError] = useState(null);
   const [copiedAlias, setCopiedAlias] = useState(false);
+  const [months, setMonths] = useState(1);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState(null);
+
+  // Cobro online: lleva al checkout de Mercado Pago del club
+  const payOnline = async () => {
+    setPaying(true);
+    setPayError(null);
+    try {
+      const { data } = await api.post(
+        `/public/c/${tenant.slug}/members/${member.dni}/checkout`,
+        { months },
+      );
+      window.location.assign(data.data.initPoint);
+    } catch (err) {
+      setPayError(err.response?.data?.message || "No se pudo iniciar el pago. Probá de nuevo.");
+      setPaying(false);
+    }
+  };
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -80,12 +99,12 @@ export default function MemberPortal() {
           value={dni}
           onChange={(e) => setDni(e.target.value)}
           placeholder="Ingresá tu DNI (sin puntos)"
-          className="flex-1 rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+          className="flex-1 min-w-0 rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 disabled:opacity-60 transition cursor-pointer"
+          className="shrink-0 inline-flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 disabled:opacity-60 transition cursor-pointer"
         >
           <Search className="h-4 w-4" />
           {loading ? "Buscando..." : "Consultar"}
@@ -216,15 +235,41 @@ export default function MemberPortal() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                  {member.mp_public_key && (
+                {flags.onlinePayments && member.status !== "inactive" && (
+                  <div className="rounded-xl border border-gray-200 p-3 space-y-2.5">
+                    <label className="flex items-center justify-between gap-3 text-sm">
+                      <span className="font-semibold">Pagar online</span>
+                      <select
+                        value={months}
+                        onChange={(e) => setMonths(Number(e.target.value))}
+                        className="border rounded-lg px-2 py-1.5 text-sm"
+                        aria-label="Cantidad de meses"
+                      >
+                        {[1, 2, 3, 6, 12].map((n) => (
+                          <option key={n} value={n}>
+                            {n} {n === 1 ? "mes" : "meses"} · $
+                            {(Number(member.monthly_fee) * n).toLocaleString("es-AR")}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                     <button
                       type="button"
-                      className="inline-flex items-center justify-center gap-2 bg-secondary text-white py-2.5 px-4 rounded-xl text-xs font-bold hover:opacity-90 transition cursor-pointer"
+                      onClick={payOnline}
+                      disabled={paying}
+                      className="w-full inline-flex items-center justify-center gap-2 bg-[#009ee3] text-white py-3 px-4 rounded-xl text-sm font-bold hover:opacity-90 disabled:opacity-60 transition cursor-pointer"
                     >
-                      <CreditCard className="h-4 w-4" /> Pagar con Mercado Pago
+                      <CreditCard className="h-4 w-4" />
+                      {paying ? "Abriendo Mercado Pago…" : "Pagar con Mercado Pago"}
                     </button>
-                  )}
+                    {payError && <p role="alert" className="text-xs text-red-700">{payError}</p>}
+                    <p className="text-[11px] text-gray-500">
+                      El pago se acredita solo y tu carnet se actualiza al instante.
+                    </p>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
 
                   {whatsappReceiptUrl && (
                     <a

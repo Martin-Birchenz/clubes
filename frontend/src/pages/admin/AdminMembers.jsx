@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import api from "../../config/api";
 import MemberFormModal from "../../components/MemberFormModal";
+import { useOutletContext } from "react-router-dom";
+import { sendPaymentLink } from "../../lib/paymentLink";
 import { notify } from "../../lib/notify";
 import { apiError, formatDate, formatMoney, MEMBER_STATUS } from "../../lib/format";
 
@@ -27,6 +29,14 @@ export default function AdminMembers() {
   const [paying, setPaying] = useState(false);
   const [categories, setCategories] = useState([]);
   const [editing, setEditing] = useState(null); // null | "new" | socio
+  const { club } = useOutletContext() || {};
+  const [mpConnected, setMpConnected] = useState(false);
+  useEffect(() => {
+    api
+      .get("/admin/mercadopago")
+      .then(({ data }) => setMpConnected(Boolean(data.data?.connected)))
+      .catch(() => {});
+  }, []);
 
   const fileInputRef = useRef(null);
 
@@ -378,6 +388,19 @@ export default function AdminMembers() {
                   <option value="mercadopago">Mercado Pago</option>
                 </select>
               </div>
+
+              {mpConnected && (
+                <div className="ticket p-3 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[13px]">¿No está en el club? Mandale un link para pagar con Mercado Pago.</span>
+                  <button
+                    type="button"
+                    onClick={() => sendPaymentLink({ member: payingMember, months, clubName: club?.name })}
+                    className="min-h-10 px-3 border border-ink text-[13px] font-semibold cursor-pointer"
+                  >
+                    Mandar link de pago
+                  </button>
+                </div>
+              )}
 
               <div className="flex justify-end gap-2 pt-3 border-t">
                 <button

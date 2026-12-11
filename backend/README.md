@@ -52,3 +52,25 @@ test/            tests de integración (node:test)
 
 `requireModule()` acepta: `members`, `bookings`, `canteen`, `access_control`, `finance`, `all`.
 `superadmin` y `club_admin` acceden a todo; un rol con `modules: ["all"]` también.
+
+## Mercado Pago
+
+Cada club vincula **su propia cuenta** ("Sitio del club" → "Vincular mi Mercado Pago"): la plata de cuotas y señas
+va directo al club. SportCore no cobra comisión ni toca el dinero.
+
+Configuración (una sola vez, para toda la plataforma):
+
+1. Ejecutar `migrations/004_mercadopago.sql` (y antes la 003 para las señas de turnos).
+2. En [developers.mercadopago.com](https://www.mercadopago.com.ar/developers/panel/app) crear una aplicación
+   ("Tus integraciones") de tipo pagos online / Checkout Pro.
+3. En "URLs de redireccionamiento" de la app cargar: `https://<PUBLIC_API_URL>/api/v1/mercadopago/oauth/callback`.
+4. Completar en el servidor `MP_CLIENT_ID`, `MP_CLIENT_SECRET`, `MP_TOKEN_KEY`, `PUBLIC_API_URL` y `FRONTEND_URL`.
+5. Opcional: en la app, Webhooks → copiar la clave secreta a `MP_WEBHOOK_SECRET`.
+
+Cómo se confirma un pago: Mercado Pago avisa a `POST /api/v1/mercadopago/webhook?t=<club>`; la API **siempre**
+vuelve a consultar el pago con el token del club y verifica referencia, importe y moneda antes de acreditarlo.
+Si la notificación no llega, la página de regreso (`/c/<slug>/pago`) busca el pago por su referencia.
+Cada pago se acredita una sola vez aunque llegue varias veces.
+
+Reserva online: el turno queda apartado 20 minutos mientras se paga la seña; si vence o se rechaza el pago, se libera.
+Si la seña se acredita tarde y el turno ya fue tomado, el cobro queda marcado para devolver.
