@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import api from "../../config/api";
 import { useTenant } from "../../context/TenantContext";
+import { displayTime, todayAR } from "../../lib/time";
 
 const TIME_SLOTS = [
   "09:00",
@@ -26,7 +27,7 @@ const TIME_SLOTS = [
 
 export default function PublicBookings() {
   const { tenant, contact } = useTenant();
-  const today = new Date().toISOString().split("T")[0];
+  const today = todayAR();
 
   const [date, setDate] = useState(today);
   const [data, setData] = useState({
@@ -34,6 +35,8 @@ export default function PublicBookings() {
     facilities: [],
     occupiedSlots: [],
   });
+  // Turnos reales por cancha (horarios, duración y seña configurados por el club)
+  const [slotData, setSlotData] = useState({ enabled: false, facilities: [] });
   const [selectedDiscId, setSelectedDiscId] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -41,13 +44,14 @@ export default function PublicBookings() {
     async function load() {
       setLoading(true);
       try {
-        const res = await api.get(
-          `/public/c/${tenant.slug}/bookings/availability`,
-          {
-            params: { date },
-          },
-        );
+        const [res, slotsRes] = await Promise.all([
+          api.get(`/public/c/${tenant.slug}/bookings/availability`, { params: { date } }),
+          api
+            .get(`/public/c/${tenant.slug}/bookings/slots`, { params: { date } })
+            .catch(() => ({ data: { data: { enabled: false, facilities: [] } } })),
+        ]);
         const payload = res.data.data;
+        setSlotData(slotsRes.data.data);
         setData(payload);
         if (payload.disciplines.length > 0 && !selectedDiscId) {
           setSelectedDiscId(payload.disciplines[0].id);
@@ -70,19 +74,32 @@ export default function PublicBookings() {
     });
   };
 
-  const buildWhatsappBookingLink = (facility, slotHour) => {
+  const buildWhatsappBookingLink = (facility, slotHour, slot) => {
     if (!contact?.whatsappSecretary) return null;
     const phone = contact.whatsappSecretary.replace(/\D/g, "");
     const formattedDate = new Date(`${date}T12:00:00`).toLocaleDateString(
       "es-AR",
     );
-    const msg = `Hola ${tenant.shortName}! Quisiera reservar *${facility.name}* el día *${formattedDate}* a las *${slotHour} hs*.`;
+    const range = slot ? `de *${displayTime(slot.start)} a ${displayTime(slot.end)} hs*` : `a las *${slotHour} hs*`;
+    const deposit =
+      facility.depositAmount > 0
+        ? ` ¿Cómo hago la seña de $${Number(facility.depositAmount).toLocaleString("es-AR")}?`
+        : "";
+    const msg = `Hola ${tenant.shortName}! Quisiera reservar *${facility.name}* el día *${formattedDate}* ${range}.${deposit}`;
     return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
   };
 
-  const facilities = data.facilities.filter(
-    (f) => f.discipline_id === selectedDiscId,
-  );
+  const useRealSlots = slotData.enabled && slotData.facilities.length > 0;
+  // Sólo disciplinas con algún espacio publicado
+  const disciplines = useRealSlots
+    ? data.disciplines.filter((d) => slotData.facilities.some((f) => f.disciplineId === d.id))
+    : data.disciplines;
+  const activeDiscId = disciplines.some((d) => d.id === selectedDiscId)
+    ? selectedDiscId
+    : disciplines[0]?.id;
+  const facilities = useRealSlots
+    ? slotData.facilities.filter((f) => f.disciplineId === activeDiscId)
+    : data.facilities.filter((f) => f.discipline_id === activeDiscId);
 
   return (
     <div className="space-y-6">
@@ -110,14 +127,14 @@ export default function PublicBookings() {
       </div>
 
       {/* Pestañas de Disciplinas */}
-      {data.disciplines.length > 0 && (
+      {disciplines.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {data.disciplines.map((d) => (
+          {disciplines.map((d) => (
             <button
               key={d.id}
               onClick={() => setSelectedDiscId(d.id)}
               className={`px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer ${
-                selectedDiscId === d.id
+                activeDiscId === d.id
                   ? "bg-primary text-white"
                   : "bg-surface border border-gray-200 hover:bg-gray-50"
               }`}
@@ -149,18 +166,26 @@ export default function PublicBookings() {
                   <p className="text-xs text-gray-500">
                     Tarifa general:{" "}
                     <strong>
-                      ${Number(fac.default_price).toLocaleString("es-AR")}
+                      ${Number(fac.price ?? fac.default_price).toLocaleString("es-AR")}
                     </strong>
-                    {fac.member_discount_percent > 0 &&
-                      ` • Socios al día: ${fac.member_discount_percent}% OFF`}
+                    {fac.capacity > 1 && " por persona"}
+                    {(fac.memberDiscountPercent ?? fac.member_discount_percent) > 0 &&
+                      ` • Socios al día: ${fac.memberDiscountPercent ?? fac.member_discount_percent}% OFF`}
+                    {fac.depositAmount > 0 &&
+                      ` • Seña: $${Number(fac.depositAmount).toLocaleString("es-AR")}`}
                   </p>
                 </div>
               </div>
 
+              {useRealSlots && fac.slots.length === 0 && (
+                <p className="text-sm text-gray-600">No abre este día.</p>
+              )}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {TIME_SLOTS.map((slot) => {
-                  const occupied = isSlotOccupied(fac.id, slot);
-                  const waUrl = buildWhatsappBookingLink(fac, slot);
+                {(useRealSlots
+                  ? fac.slots.map((s) => ({ hour: displayTime(s.start), occupied: !s.available, real: s }))
+                  : TIME_SLOTS.map((h) => ({ hour: h, occupied: isSlotOccupied(fac.id, h), real: null }))
+                ).map(({ hour: slot, occupied, real }) => {
+                  const waUrl = buildWhatsappBookingLink(fac, slot, real);
 
                   if (occupied) {
                     return (

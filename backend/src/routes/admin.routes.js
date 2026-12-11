@@ -5,6 +5,7 @@ const bookingController = require("../controllers/booking.controller.js");
 const accessController = require("../controllers/access.controller.js");
 const posController = require("../controllers/pos.controller.js");
 const siteController = require("../controllers/site.controller.js");
+const scheduleController = require("../controllers/schedule.controller.js");
 const { authenticate } = require("../middlewares/auth.middleware.js");
 const { requireAdminTenant } = require("../middlewares/tenant.middleware.js");
 const { requireModule } = require("../middlewares/rbac.middleware.js");
@@ -13,6 +14,9 @@ const {
   createDisciplineSchema,
   createFacilitySchema,
   createReservationSchema,
+  facilityConfigSchema,
+  createSeriesSchema,
+  cancelSeriesSchema,
 } = require("../schemas/booking.schema.js");
 const s = require("../schemas/admin.schema.js");
 
@@ -89,6 +93,33 @@ router.patch(
   BOOKINGS,
   validate(s.updateReservationSchema),
   (req, res, next) => bookingController.updateReservation(req, res, next),
+);
+
+// Horarios, disponibilidad y turnos fijos (requiere migración 003)
+router.get("/schedule/status", BOOKINGS, (req, res, next) => scheduleController.status(req, res, next));
+router.get("/availability", BOOKINGS, (req, res, next) =>
+  scheduleController.availability(req, res, next),
+);
+router.get("/facilities/:id/config", BOOKINGS, (req, res, next) =>
+  scheduleController.getConfig(req, res, next),
+);
+router.put(
+  "/facilities/:id/config",
+  BOOKINGS,
+  validate(facilityConfigSchema),
+  (req, res, next) => scheduleController.saveConfig(req, res, next),
+);
+router.get("/reservation-series", BOOKINGS, (req, res, next) =>
+  scheduleController.listSeries(req, res, next),
+);
+router.post("/reservation-series", BOOKINGS, validate(createSeriesSchema), (req, res, next) =>
+  scheduleController.createSeries(req, res, next),
+);
+router.post(
+  "/reservation-series/:id/cancel",
+  BOOKINGS,
+  validate(cancelSeriesSchema),
+  (req, res, next) => scheduleController.cancelSeries(req, res, next),
 );
 
 // ── Portería ───────────────────────────────────────────────────────────

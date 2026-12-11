@@ -1,5 +1,23 @@
 # Changelog
 
+## Turnos para todas las disciplinas (11/12/2026)
+
+Requiere `migrations/003_turnos.sql` (no destructiva). Sin ella el turnero sigue funcionando en modo básico (carga manual).
+
+- Cada cancha o espacio tiene su configuración: duración del turno, cada cuánto empiezan, precio, seña,
+  descuento para socios, cupo y si se muestra en la web.
+- Horarios de apertura por día de la semana, con varias franjas por día y cierre después de medianoche (hasta las 02:00).
+- Agenda del día por cancha: turnos libres para tocar y reservar, ocupados tachados, filtro por disciplina,
+  navegación por fecha, "Cobrado" y "Cancelar" por reserva.
+- Turnos fijos semanales: se crean para N semanas, saltean fechas ya ocupadas (y avisan cuáles),
+  se listan con los turnos que quedan y se dan de baja desde una fecha.
+- Espacios con cupo (pileta libre, gimnasio): se reservan lugares; el precio es por persona y no se sobrevende.
+- Web del club: muestra los turnos libres reales de cada cancha publicada (sin datos de quién reservó)
+  y arma el mensaje de WhatsApp con el horario y la seña.
+- API: `GET /admin/availability`, `GET|PUT /admin/facilities/:id/config`, `GET|POST /admin/reservation-series`,
+  `POST /admin/reservation-series/:id/cancel`, `GET /public/c/:slug/bookings/slots`.
+- 10 tests nuevos (motor de turnos + integración). Total: 24.
+
 ## Diseño "de club" — panel (11/12/2026)
 
 - Nueva identidad del panel (propuesta D · Combinada): papel crema, tipografía de cartel (Alfa Slab One + Work Sans),

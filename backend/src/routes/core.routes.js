@@ -12,6 +12,7 @@ const { loginLimiter, publicLimiter, memberLookupLimiter } = require("../middlew
 const { resolvePublicTenant } = require("../middlewares/tenant.middleware.js");
 const publicMemberController = require("../controllers/publicMember.controller.js");
 const publicBookingController = require("../controllers/publicBooking.controller.js");
+const scheduleController = require("../controllers/schedule.controller.js");
 
 const router = Router();
 
@@ -51,6 +52,13 @@ router.get(
   memberLookupLimiter,
   resolvePublicTenant,
   (req, res, next) => publicMemberController.lookupByDni(req, res, next),
+);
+
+router.get(
+  "/public/c/:slug/bookings/slots",
+  publicLimiter,
+  resolvePublicTenant,
+  (req, res, next) => scheduleController.publicAvailability(req, res, next),
 );
 
 router.get(
