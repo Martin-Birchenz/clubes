@@ -17,6 +17,69 @@ class TenantRepository {
     return rows[0] || null;
   }
 
+  /**
+   * Borra un club y TODOS sus datos, en orden (hijos antes que padres), en una
+   * sola transacción: o se borra todo o no se borra nada. Irreversible.
+   */
+  async deleteTenantCascade(tenantId) {
+    const { hasTable } = require("../utils/schemaCaps.js");
+    const steps = [
+      ["pos_sale_items", "DELETE si FROM pos_sale_items si JOIN pos_sales s ON s.id = si.sale_id WHERE s.tenant_id = ?"],
+      ["pos_sales"],
+      ["cash_expenses"],
+      ["cash_registers"],
+      ["pos_products"],
+      ["points_of_sale"],
+      ["access_logs"],
+      ["member_payments"],
+      ["online_payments"],
+      ["reservations"],
+      ["reservation_series"],
+      ["sport_students"],
+      ["sport_groups"],
+      ["members"],
+      ["member_categories"],
+      ["facility_hours"],
+      ["facilities"],
+      ["disciplines"],
+      ["tenant_faqs"],
+      ["tenant_config"],
+      ["users"],
+      ["roles"],
+    ];
+    const conn = await pool.getConnection();
+    const deleted = {};
+    try {
+      await conn.beginTransaction();
+      for (const [table, sql] of steps) {
+        if (!(await hasTable(table))) continue;
+        const [res] = await conn.query(sql || `DELETE FROM \`${table}\` WHERE tenant_id = ?`, [tenantId]);
+        if (res.affectedRows) deleted[table] = res.affectedRows;
+      }
+      const [res] = await conn.query("DELETE FROM tenants WHERE id = ?", [tenantId]);
+      if (res.affectedRows === 0) {
+        const err = new Error("Club no encontrado");
+        err.statusCode = 404;
+        throw err;
+      }
+      await conn.commit();
+      return deleted;
+    } catch (error) {
+      await conn.rollback();
+      throw error;
+    } finally {
+      conn.release();
+    }
+  }
+
+  async findTenantById(tenantId) {
+    const [rows] = await pool.query(
+      "SELECT id, name, slug, subscription_status FROM tenants WHERE id = ?",
+      [tenantId],
+    );
+    return rows[0] || null;
+  }
+
   async getAllTenants() {
     const [rows] = await pool.query(
       `SELECT 

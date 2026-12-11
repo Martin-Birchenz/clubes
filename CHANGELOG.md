@@ -1,5 +1,15 @@
 # Changelog
 
+## Login, consola de superadmin y baja de clubes (11/12/2026)
+
+- Inicio de sesión y consola de SportCore con el diseño nuevo (marca SportCore, cancha verde).
+- Consola: alta de club con selección de módulos (antes no se podían elegir), avisos en vez de mensajes sueltos,
+  confirmación al suspender.
+- **Eliminar club** (sólo superadmin): el club tiene que estar suspendido y hay que escribir su dirección web
+  para confirmar. Borra todos sus datos en una sola transacción, en el orden correcto (borrar sólo el club
+  fallaba por las relaciones entre tablas). Probado sobre una copia del dump real con los clubes 2 y 3.
+- 2 tests nuevos. Total: 37.
+
 ## Web del club y carnet con el diseño nuevo + código de carnet (11/12/2026)
 
 - Web pública rediseñada con la identidad del panel: barra con banderita a bastones y escudo, portada con la cancha

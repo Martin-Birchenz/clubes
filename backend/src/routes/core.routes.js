@@ -41,6 +41,13 @@ router.post(
   validate(createTenantSchema),
   (req, res, next) => tenantController.createTenant(req, res, next),
 );
+router.delete(
+  "/superadmin/tenants/:id",
+  authenticate,
+  requireSuperAdmin,
+  (req, res, next) => tenantController.remove(req, res, next),
+);
+
 router.patch(
   "/superadmin/tenants/:id/status",
   authenticate,
