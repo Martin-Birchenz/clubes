@@ -10,6 +10,7 @@ const DEFAULT_ROLES = [
   ["tesoreria", "Tesorería y Caja", ["members", "finance", "canteen"]],
   ["cantina", "Operador de Cantina", ["canteen"]],
   ["porteria", "Portería", ["access_control"]],
+  ["profesor", "Profesor / Entrenador", ["classes"]],
 ];
 
 const parse = (p) => {
@@ -40,7 +41,7 @@ class UsersRepository {
   async listRoles(tenantId) {
     await this.ensureDefaultRoles(tenantId);
     const [rows] = await pool.query(
-      "SELECT id, code, name, permissions FROM roles WHERE tenant_id = ? ORDER BY FIELD(code,'club_admin','secretaria','tesoreria','cantina','porteria'), name",
+      "SELECT id, code, name, permissions FROM roles WHERE tenant_id = ? ORDER BY FIELD(code,'club_admin','secretaria','tesoreria','cantina','porteria','profesor'), name",
       [tenantId],
     );
     return rows.map((r) => ({ ...r, permissions: parse(r.permissions) }));

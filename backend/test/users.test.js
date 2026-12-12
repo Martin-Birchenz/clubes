@@ -26,7 +26,7 @@ test("los roles del club incluyen portería (también en clubes viejos)", async 
   const r = await call("GET", "/admin/roles", { token: ctx.club.token });
   assert.equal(r.status, 200);
   const codes = r.body.data.map((x) => x.code);
-  assert.deepEqual(codes, ["club_admin", "secretaria", "tesoreria", "cantina", "porteria"]);
+  assert.deepEqual(codes, ["club_admin", "secretaria", "tesoreria", "cantina", "porteria", "profesor"]);
   ctx.roles = Object.fromEntries(r.body.data.map((x) => [x.code, x.id]));
 });
 

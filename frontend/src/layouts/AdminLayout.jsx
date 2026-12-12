@@ -8,6 +8,7 @@ import {
   QrCode,
   Globe,
   UserCog,
+  GraduationCap,
   KeyRound,
   ExternalLink,
   LogOut,
@@ -85,9 +86,15 @@ export default function AdminLayout() {
     },
     {
       to: "/admin/turnos",
-      label: "Turnos y clases",
+      label: "Turnos",
       icon: CalendarDays,
       module: "bookings",
+    },
+    {
+      to: "/admin/clases",
+      label: "Escuelitas",
+      icon: GraduationCap,
+      module: ["classes", "bookings", "members"],
     },
     {
       to: "/admin/cantina",

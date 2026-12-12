@@ -140,6 +140,7 @@ class TenantService {
         address: config.address,
         googleMapsEmbedUrl: config.google_maps_embed_url,
         headerPattern: await this.headerPattern(config.id),
+        classGroups: await require("../repositories/classes.repository.js").publicGroups(config.id),
         disciplines: config.disciplines || [],
         faqs: config.faqs || [],
       },

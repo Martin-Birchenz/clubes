@@ -8,6 +8,8 @@ const siteController = require("../controllers/site.controller.js");
 const scheduleController = require("../controllers/schedule.controller.js");
 const paymentsController = require("../controllers/payments.controller.js");
 const usersController = require("../controllers/users.controller.js");
+const classesController = require("../controllers/classes.controller.js");
+const classesSchemas = require("../schemas/classes.schema.js");
 const usersSchemas = require("../schemas/users.schema.js");
 const { authenticate } = require("../middlewares/auth.middleware.js");
 const { requireAdminTenant } = require("../middlewares/tenant.middleware.js");
@@ -188,6 +190,26 @@ router.delete("/mercadopago", ADMIN, (req, res, next) => paymentsController.disc
 router.get("/payments/online", MEMBERS, (req, res, next) => paymentsController.recent(req, res, next));
 router.post("/members/:id/payment-link", MEMBERS, (req, res, next) =>
   paymentsController.memberLink(req, res, next),
+);
+
+// ── Escuelitas y clases ────────────────────────────────────────────────
+// Profesores (classes) toman asistencia; armar grupos y cobrar es de secretaría/tesorería.
+const CLASSES = requireModule(["classes", "bookings", "members"]);
+const CLASSES_ADMIN = requireModule(["bookings", "members"]);
+router.get("/classes/features", CLASSES, classesController.features);
+router.get("/classes/groups", CLASSES, classesController.listGroups);
+router.post("/classes/groups", CLASSES_ADMIN, validate(classesSchemas.createGroupSchema), classesController.createGroup);
+router.patch("/classes/groups/:id", CLASSES_ADMIN, validate(classesSchemas.updateGroupSchema), classesController.updateGroup);
+router.get("/classes/groups/:id/students", CLASSES, classesController.listStudents);
+router.post("/classes/groups/:id/students", CLASSES_ADMIN, validate(classesSchemas.createStudentSchema), classesController.addStudent);
+router.patch("/classes/students/:id", CLASSES_ADMIN, validate(classesSchemas.updateStudentSchema), classesController.updateStudent);
+router.get("/classes/groups/:id/attendance", CLASSES, classesController.getAttendance);
+router.put("/classes/groups/:id/attendance", CLASSES, validate(classesSchemas.attendanceSchema), classesController.saveAttendance);
+router.post(
+  "/classes/students/:id/payments",
+  requireModule(["members", "finance"]),
+  validate(classesSchemas.studentPaymentSchema),
+  classesController.recordPayment,
 );
 
 // ── Usuarios del club (sólo Administrador General) ─────────────────────

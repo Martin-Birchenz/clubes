@@ -1,5 +1,21 @@
 # Changelog
 
+## Escuelitas y clases (12/12/2026)
+
+Requiere `migrations/006_escuelitas.sql` (no destructiva) para asistencia, cupo y cuota de la actividad.
+Sin ella se pueden armar grupos e inscribir alumnos.
+
+- Grupos por disciplina con profe, días y horarios, edades, cupo y cuota mensual de la actividad.
+- Inscripción de alumnos con DNI (se vincula solo si es socio), fecha de nacimiento, tutor, celular y ficha médica.
+- Asistencia por clase pensada para el celular del profe: todos arrancan presentes y se tocan los que faltaron;
+  se puede corregir un día anterior. Porcentaje de asistencia de los últimos 30 días por alumno.
+- Cuota de la actividad: estado al día / debe por vencimiento y cobro por meses.
+- Rol nuevo **Profesor / Entrenador**: ve los grupos y toma asistencia; no arma grupos, no cobra y no ve socios.
+- Web del club: sección "Escuelitas y clases" con los grupos publicados, cupo completo y botón para inscribirse
+  por WhatsApp (sin datos de los alumnos).
+- Eliminar un club también borra asistencias y cobros de escuelitas.
+- 5 tests nuevos. Total: 50.
+
 ## Usuarios del club (12/12/2026)
 
 - Nueva sección "Usuarios" (sólo Administrador General): alta de usuarios con email y contraseña inicial sugerida,
