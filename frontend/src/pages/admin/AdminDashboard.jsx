@@ -238,7 +238,14 @@ export default function AdminDashboard() {
 
             {vis.members && (
             <section className="paper-card p-5 md:p-6">
-              <h2 className="text-2xl">Vencen esta semana</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-2xl">Vencen esta semana</h2>
+                {expiring.length > 0 && (
+                  <Link to="/admin/avisos" className="min-h-11 px-4 inline-flex items-center gap-2 bg-ink text-paper font-bold text-sm">
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" /> Avisar a todos
+                  </Link>
+                )}
+              </div>
               {expiring.length === 0 ? (
                 <p className="mt-3 text-ink-soft">Ningún socio vence en los próximos 7 días.</p>
               ) : (

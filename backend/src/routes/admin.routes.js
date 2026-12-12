@@ -212,6 +212,11 @@ router.post(
   classesController.recordPayment,
 );
 
+// ── Avisos de vencimiento ──────────────────────────────────────────────
+const noticesController = require("../controllers/notices.controller.js");
+router.get("/notices", MEMBERS, noticesController.list);
+router.post("/notices/sent", MEMBERS, noticesController.markSent);
+
 // ── Usuarios del club (sólo Administrador General) ─────────────────────
 router.get("/roles", ADMIN, (req, res, next) => usersController.roles(req, res, next));
 router.get("/users", ADMIN, (req, res, next) => usersController.list(req, res, next));

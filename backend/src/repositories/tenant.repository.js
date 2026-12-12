@@ -31,6 +31,7 @@ class TenantRepository {
       ["pos_products"],
       ["points_of_sale"],
       ["access_logs"],
+      ["member_notices"],
       ["member_payments"],
       ["online_payments"],
       ["reservations"],

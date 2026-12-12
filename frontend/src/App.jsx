@@ -26,6 +26,7 @@ import AdminAccessControl from "./pages/admin/AdminAccessControl";
 import AdminSiteEditor from "./pages/admin/AdminSiteEditor";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminClasses from "./pages/admin/AdminClasses";
+import AdminNotices from "./pages/admin/AdminNotices";
 
 function RequireSuperAdmin({ children }) {
   const { user, isAuthenticated } = useAuth();
@@ -86,6 +87,7 @@ export default function App() {
             <Route path="sitio" element={<AdminSiteEditor />} />
             <Route path="usuarios" element={<AdminUsers />} />
             <Route path="clases" element={<AdminClasses />} />
+            <Route path="avisos" element={<AdminNotices />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/login" replace />} />
