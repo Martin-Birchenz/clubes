@@ -70,6 +70,15 @@ router.post("/public/c/:slug/my-card", publicLimiter, resolvePublicTenant, (req,
   publicMemberController.myCard(req, res, next),
 );
 
+// Cambio de la propia contraseña (cualquier usuario logueado)
+router.post(
+  "/auth/change-password",
+  loginLimiter,
+  authenticate,
+  validate(require("../schemas/users.schema.js").changeOwnPasswordSchema),
+  (req, res, next) => require("../controllers/users.controller.js").changeOwnPassword(req, res, next),
+);
+
 // ── Mercado Pago ───────────────────────────────────────────────────────
 router.get("/mercadopago/oauth/callback", publicLimiter, (req, res) =>
   paymentsController.oauthCallback(req, res),

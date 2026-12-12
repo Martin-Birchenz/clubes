@@ -292,17 +292,31 @@ class SiteController {
         [tenantId],
       );
 
+      // Cada rol ve sólo lo de sus módulos (ej. cantina no ve la recaudación de cuotas)
+      const mods = req.user.permissions?.modules || [];
+      const full = ["superadmin", "club_admin"].includes(req.user.roleCode) || mods.includes("all");
+      const can = (...m) => full || m.some((x) => mods.includes(x));
+      const seesMembers = can("members", "finance");
+      const seesBookings = can("bookings");
+      const seesCanteen = can("canteen", "finance");
+
       return res.status(200).json({
         success: true,
         data: {
           date: today,
-          members: membersStats,
-          monthlyFeesCollected: Number(monthlyFees?.total_collected || 0),
-          monthlyPaymentsCount: Number(monthlyFees?.payments_count || 0),
-          todayReservationsCount: Number(todayReservations?.count || 0),
-          canteen: openCanteen,
-          expiringMembers,
-          upcomingReservations,
+          visibility: { members: seesMembers, bookings: seesBookings, canteen: seesCanteen },
+          ...(seesMembers
+            ? {
+                members: membersStats,
+                monthlyFeesCollected: Number(monthlyFees?.total_collected || 0),
+                monthlyPaymentsCount: Number(monthlyFees?.payments_count || 0),
+                expiringMembers,
+              }
+            : {}),
+          ...(seesBookings
+            ? { todayReservationsCount: Number(todayReservations?.count || 0), upcomingReservations }
+            : {}),
+          ...(seesCanteen ? { canteen: openCanteen } : {}),
         },
       });
     } catch (error) {

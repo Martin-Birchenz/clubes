@@ -1,5 +1,18 @@
 # Changelog
 
+## Usuarios del club (12/12/2026)
+
+- Nueva sección "Usuarios" (sólo Administrador General): alta de usuarios con email y contraseña inicial sugerida,
+  rol (Administrador, Secretaría, Tesorería, Cantina, Portería), cambio de rol, desactivar/reactivar y
+  cambio de contraseña.
+- Rol nuevo **Portería** (sólo escanear carnets); se agrega solo a los clubes existentes.
+- "Cambiar mi contraseña" para cualquier usuario desde el menú.
+- Al cambiar una contraseña se cierran las sesiones abiertas de ese usuario.
+- Protecciones: nadie puede desactivarse ni cambiarse el rol a sí mismo, y el club nunca se queda sin un
+  Administrador General activo. Los roles de otro club no se pueden asignar.
+- El inicio muestra a cada rol sólo lo suyo (ej. cantina no ve la recaudación de cuotas), también en la API.
+- 9 tests nuevos. Total: 45.
+
 ## Web comercial con el diseño nuevo (11/12/2026)
 
 - Web comercial (/promo) rediseñada con la identidad del sistema: cancha verde, papel y tinta, banderita.

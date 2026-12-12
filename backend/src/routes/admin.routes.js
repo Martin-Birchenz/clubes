@@ -7,6 +7,8 @@ const posController = require("../controllers/pos.controller.js");
 const siteController = require("../controllers/site.controller.js");
 const scheduleController = require("../controllers/schedule.controller.js");
 const paymentsController = require("../controllers/payments.controller.js");
+const usersController = require("../controllers/users.controller.js");
+const usersSchemas = require("../schemas/users.schema.js");
 const { authenticate } = require("../middlewares/auth.middleware.js");
 const { requireAdminTenant } = require("../middlewares/tenant.middleware.js");
 const { requireModule } = require("../middlewares/rbac.middleware.js");
@@ -186,6 +188,19 @@ router.delete("/mercadopago", ADMIN, (req, res, next) => paymentsController.disc
 router.get("/payments/online", MEMBERS, (req, res, next) => paymentsController.recent(req, res, next));
 router.post("/members/:id/payment-link", MEMBERS, (req, res, next) =>
   paymentsController.memberLink(req, res, next),
+);
+
+// ── Usuarios del club (sólo Administrador General) ─────────────────────
+router.get("/roles", ADMIN, (req, res, next) => usersController.roles(req, res, next));
+router.get("/users", ADMIN, (req, res, next) => usersController.list(req, res, next));
+router.post("/users", ADMIN, validate(usersSchemas.createUserSchema), (req, res, next) =>
+  usersController.create(req, res, next),
+);
+router.patch("/users/:id", ADMIN, validate(usersSchemas.updateUserSchema), (req, res, next) =>
+  usersController.update(req, res, next),
+);
+router.post("/users/:id/password", ADMIN, validate(usersSchemas.resetPasswordSchema), (req, res, next) =>
+  usersController.resetPassword(req, res, next),
 );
 
 // ── Dashboard ──────────────────────────────────────────────────────────
