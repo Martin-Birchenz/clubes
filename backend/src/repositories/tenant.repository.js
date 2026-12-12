@@ -35,6 +35,8 @@ class TenantRepository {
       ["online_payments"],
       ["reservations"],
       ["reservation_series"],
+      ["sport_attendance"],
+      ["sport_student_payments"],
       ["sport_students"],
       ["sport_groups"],
       ["members"],

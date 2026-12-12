@@ -165,6 +165,40 @@ export default function PublicClubHome() {
           </section>
         )}
 
+        {(institutional?.classGroups || []).length > 0 && (
+          <section>
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink pb-3">
+              <h2 className="text-3xl sm:text-4xl">Escuelitas y clases</h2>
+              <p className="text-ink-soft">Grupos con profe, por edad y nivel</p>
+            </div>
+            <div className="mt-2">
+              {institutional.classGroups.map((g) => {
+                const url = wa(`Hola ${tenant.shortName}! Quiero inscribir a alguien en ${g.discipline_name} · ${g.name}.`);
+                return (
+                  <div key={g.id} className="py-4 border-b border-dotted border-paper-dash flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="eyebrow">{g.discipline_name}{g.age_range ? ` · ${g.age_range}` : ""}</p>
+                      <p className="font-slab text-xl">{g.name}</p>
+                      <p className="text-ink-soft text-sm">
+                        {[g.schedule_summary, g.coach_name && `Profe ${g.coach_name}`, g.monthly_fee > 0 && `$${g.monthly_fee.toLocaleString("es-AR")}/mes`]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                    {g.full ? (
+                      <span className="px-3 py-1.5 border border-paper-dash text-sm font-semibold text-ink-soft">Cupo completo</span>
+                    ) : url ? (
+                      <a href={url} target="_blank" rel="noreferrer" className="min-h-11 px-4 inline-flex items-center gap-2 border border-ink font-semibold">
+                        <MessageCircle className="h-4 w-4" aria-hidden="true" /> Quiero inscribirme
+                      </a>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         <section className="relative overflow-hidden bg-club text-club-ink">
           <div aria-hidden="true" className="absolute inset-x-0 top-0 h-3" style={{ background: "repeating-linear-gradient(90deg, rgba(255,255,255,.85) 0 22px, transparent 22px 44px)" }} />
           <div className="p-8 sm:p-12 max-w-3xl">
