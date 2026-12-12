@@ -11,6 +11,7 @@ en orden, después de un backup (`mysqldump`), primero en una copia de la base.
 | `004_mercadopago.sql` | No destructiva | Cuentas de Mercado Pago por club, cobros online, reservas apartadas |
 | `005_codigo_carnet.sql` | No destructiva | Código de 6 números para ver el carnet QR en la web |
 | `006_escuelitas.sql` | No destructiva | Cupo y edades de grupos, asistencia y cuota de la actividad |
+| `007_avisos.sql` | No destructiva | Registro de avisos de vencimiento enviados |
 
 ## Limpieza de datos de prueba (pendiente de tu autorización)
 

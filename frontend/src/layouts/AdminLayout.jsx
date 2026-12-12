@@ -9,6 +9,7 @@ import {
   Globe,
   UserCog,
   GraduationCap,
+  BellRing,
   KeyRound,
   ExternalLink,
   LogOut,
@@ -82,6 +83,12 @@ export default function AdminLayout() {
       to: "/admin/socios",
       label: "Socios y cuotas",
       icon: Users,
+      module: "members",
+    },
+    {
+      to: "/admin/avisos",
+      label: "Avisos de cuota",
+      icon: BellRing,
       module: "members",
     },
     {

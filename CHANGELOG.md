@@ -1,5 +1,17 @@
 # Changelog
 
+## Avisos de cuota por WhatsApp (12/12/2026)
+
+- Nueva sección "Avisos de cuota": socios que vencen en los próximos 7 días y socios con deuda (hasta 90 días),
+  sin exentos ni suspendidos.
+- Aviso en tanda: el sistema abre los chats de WhatsApp uno atrás del otro con el mensaje armado
+  (editable, con nombre, vencimiento, monto y link de pago de Mercado Pago si el club lo tiene vinculado).
+  Sin costo: se envía desde el teléfono de secretaría.
+- Registro de avisos (requiere `migrations/007_avisos.sql`): marca a quién ya se avisó para ese vencimiento
+  y se reinicia solo cuando el socio paga y tiene un vencimiento nuevo.
+- Botón "Avisar a todos" en el inicio.
+- 3 tests nuevos. Total: 53.
+
 ## Escuelitas y clases (12/12/2026)
 
 Requiere `migrations/006_escuelitas.sql` (no destructiva) para asistencia, cupo y cuota de la actividad.
