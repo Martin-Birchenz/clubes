@@ -7,6 +7,8 @@ import {
   Store,
   QrCode,
   Globe,
+  UserCog,
+  KeyRound,
   ExternalLink,
   LogOut,
   ShieldAlert,
@@ -16,6 +18,7 @@ import {
 } from "lucide-react";
 import api from "../config/api";
 import { applyClubTheme, initials } from "../lib/clubTheme";
+import ChangePasswordModal from "../components/ChangePasswordModal";
 import { useAuth } from "../context/AuthContext";
 
 export default function AdminLayout() {
@@ -29,6 +32,7 @@ export default function AdminLayout() {
 
   // El login devuelve user.tenant = { id, slug, name }; colores, escudo y
   // fondo deportivo salen de la configuración del club (/admin/site).
+  const [showPassword, setShowPassword] = useState(false);
   const [club, setClub] = useState({
     name: impersonatedName || user?.tenant?.name || "Club",
     slug: impersonatedSlug || user?.tenant?.slug || "",
@@ -101,6 +105,12 @@ export default function AdminLayout() {
       to: "/admin/sitio",
       label: "Sitio del club",
       icon: Globe,
+      module: "all",
+    },
+    {
+      to: "/admin/usuarios",
+      label: "Usuarios",
+      icon: UserCog,
       module: "all",
     },
   ];
@@ -219,6 +229,15 @@ export default function AdminLayout() {
                 </a>
               )}
               <p className="text-xs text-paper-line truncate">{user?.fullName}</p>
+              {!isSuperAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(true)}
+                  className="flex items-center gap-2 py-1 text-sm text-paper hover:underline cursor-pointer"
+                >
+                  <KeyRound className="h-4 w-4" aria-hidden="true" /> Cambiar mi contraseña
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}
@@ -234,6 +253,7 @@ export default function AdminLayout() {
         <main className="flex-1 min-w-0 p-4 md:p-8 overflow-y-auto">
           <Outlet context={{ club: clubInfo }} />
         </main>
+        {showPassword && <ChangePasswordModal onClose={() => setShowPassword(false)} />}
       </div>
     </div>
   );

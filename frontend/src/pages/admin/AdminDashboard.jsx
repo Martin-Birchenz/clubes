@@ -73,6 +73,8 @@ export default function AdminDashboard() {
     filter === "all" ? reservations : reservations.filter((r) => r.discipline_id === filter);
 
   const m = stats?.members || {};
+  // El backend sólo manda lo que el rol puede ver
+  const vis = stats?.visibility || { members: true, bookings: true, canteen: true };
   const expiring = stats?.expiringMembers || [];
 
   return (
@@ -82,18 +84,29 @@ export default function AdminDashboard() {
         eyebrow={`${club?.name || "El club"} · ${TODAY_LABEL}`}
         title="El club, hoy"
       >
-        <Link
-          to="/admin/turnos"
-          className="inline-flex items-center min-h-12 px-5 border-2 border-current font-bold text-[15px] hover:bg-white/10"
-        >
-          Nuevo turno
-        </Link>
-        <Link
-          to="/admin/socios"
-          className="inline-flex items-center min-h-12 px-5 border-2 border-white bg-white text-ink font-bold text-[15px] hover:bg-paper"
-        >
-          Cobrar cuota
-        </Link>
+        {vis.bookings && (
+          <Link
+            to="/admin/turnos"
+            className="inline-flex items-center min-h-12 px-5 border-2 border-current font-bold text-[15px] hover:bg-white/10"
+          >
+            Nuevo turno
+          </Link>
+        )}
+        {vis.members ? (
+          <Link
+            to="/admin/socios"
+            className="inline-flex items-center min-h-12 px-5 border-2 border-white bg-white text-ink font-bold text-[15px] hover:bg-paper"
+          >
+            Cobrar cuota
+          </Link>
+        ) : vis.canteen ? (
+          <Link
+            to="/admin/cantina"
+            className="inline-flex items-center min-h-12 px-5 border-2 border-white bg-white text-ink font-bold text-[15px] hover:bg-paper"
+          >
+            Ir a la cantina
+          </Link>
+        ) : null}
       </ClubHeader>
 
       <div className="p-4 md:p-8 lg:px-10 space-y-6">
@@ -102,6 +115,7 @@ export default function AdminDashboard() {
         ) : (
           <>
             <section aria-label="Resumen" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {vis.members && (<>
               <Ticket
                 label="Socios al día"
                 value={Number(m.active_count || 0)}
@@ -126,6 +140,15 @@ export default function AdminDashboard() {
                     : `${stats?.monthlyPaymentsCount || 0} cobros de cuota`
                 }
               />
+              </>)}
+              {!vis.bookings && vis.canteen && (
+                <Ticket
+                  label="Cantina"
+                  value={Number(stats?.canteen?.open_boxes) > 0 ? formatMoney(stats.canteen.cash_in_registers) : "Cerrada"}
+                  hint={Number(stats?.canteen?.open_boxes) > 0 ? "efectivo esperado en caja" : "Abrí la caja para empezar a vender"}
+                />
+              )}
+              {vis.bookings && (
               <Ticket
                 label="Turnos hoy"
                 value={stats?.todayReservationsCount || 0}
@@ -135,8 +158,10 @@ export default function AdminDashboard() {
                     : "Cantina cerrada"
                 }
               />
+              )}
             </section>
 
+            {vis.bookings && (
             <section className="paper-card p-5 md:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-2xl">Turnos de hoy</h2>
@@ -209,6 +234,9 @@ export default function AdminDashboard() {
               )}
             </section>
 
+            )}
+
+            {vis.members && (
             <section className="paper-card p-5 md:p-6">
               <h2 className="text-2xl">Vencen esta semana</h2>
               {expiring.length === 0 ? (
@@ -261,6 +289,7 @@ export default function AdminDashboard() {
                 </ul>
               )}
             </section>
+            )}
           </>
         )}
       </div>

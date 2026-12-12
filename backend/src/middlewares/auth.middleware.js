@@ -1,4 +1,9 @@
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
+
+/** Huella corta del hash de la contraseña (no revela nada de la contraseña). */
+const passwordVersion = (hash) =>
+  crypto.createHash("sha256").update(String(hash)).digest("base64url").slice(0, 12);
 const pool = require("../config/db.js");
 
 const parsePermissions = (raw) => {
@@ -34,7 +39,7 @@ const authenticate = async (req, res, next) => {
     });
 
     const [rows] = await pool.query(
-      `SELECT u.id, u.tenant_id, u.is_active, r.code AS role_code, r.permissions
+      `SELECT u.id, u.tenant_id, u.is_active, u.password_hash, r.code AS role_code, r.permissions
        FROM users u
        JOIN roles r ON r.id = u.role_id
        WHERE u.id = ?
@@ -43,7 +48,9 @@ const authenticate = async (req, res, next) => {
     );
 
     const user = rows[0];
-    if (!user || !user.is_active) {
+    // Contraseña cambiada después de iniciar sesión: la sesión ya no vale
+    const passwordChanged = decoded.pv && decoded.pv !== passwordVersion(user?.password_hash);
+    if (!user || !user.is_active || passwordChanged) {
       const error = new Error("Sesión inválida o usuario desactivado");
       error.statusCode = 401;
       throw error;
@@ -70,4 +77,4 @@ const authenticate = async (req, res, next) => {
   }
 };
 
-module.exports = { authenticate, parsePermissions };
+module.exports = { authenticate, parsePermissions, passwordVersion };

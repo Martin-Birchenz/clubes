@@ -5,6 +5,8 @@ const tenantRepository = require("../repositories/tenant.repository.js");
 const paymentsService = require("./payments.service.js");
 const { hasColumn } = require("../utils/schemaCaps.js");
 
+const { passwordVersion } = require("../middlewares/auth.middleware.js");
+
 const DUMMY_HASH = bcrypt.hashSync("dummy-password-for-timing", 10);
 
 class TenantService {
@@ -45,6 +47,8 @@ class TenantService {
         userId: user.id,
         tenantId: user.tenant_id,
         roleCode: user.role_code,
+        // Huella de la contraseña: si se cambia, las sesiones abiertas se cierran
+        pv: passwordVersion(user.password_hash),
       },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || "12h", algorithm: "HS256" },
@@ -217,6 +221,7 @@ class TenantService {
           "Operador de Cantina",
           JSON.stringify({ modules: ["canteen"] }),
         ],
+        ["porteria", "Portería", JSON.stringify({ modules: ["access_control"] })],
       ];
 
       let clubAdminRoleId = null;
